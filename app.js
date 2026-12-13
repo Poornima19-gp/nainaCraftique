@@ -37,28 +37,93 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Ensure default Admin & Customer accounts always exist
+// Security: Safe Google Maps URL validator
+function safeMapsUrl(url, fallbackAddress) {
+  if (typeof url === 'string' && url.startsWith('https://www.google.com/maps')) {
+    return url;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackAddress || 'India')}`;
+}
+
+// Security: Salted SHA-256 Password Hashing (Web Crypto API)
+function generateSalt() {
+  const bytes = new Uint8Array(16);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password, salt) {
+  const input = `${salt}:${password}`;
+  if (window.crypto && window.crypto.subtle) {
+    const data = new TextEncoder().encode(input);
+    const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Fallback deterministic hash if non-secure context
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'fnv_' + (h >>> 0).toString(16);
+}
+
+async function verifyPassword(password, user) {
+  if (!user || !user.passwordHash || !user.passwordSalt) return false;
+  const computed = await hashPassword(password, user.passwordSalt);
+  return computed === user.passwordHash;
+}
+
+function validateStrongPassword(pwd) {
+  if (!pwd || pwd.length < 8) return 'Password must be at least 8 characters long.';
+  if (!/[A-Za-z]/.test(pwd) || !/\d/.test(pwd)) return 'Password must include at least one letter and one number.';
+  return '';
+}
+
+function hasAnyAdmin() {
+  return state.users.some((u) => u.role === 'admin');
+}
+
+// Login brute-force protection (5 failed tries -> 60s lockout)
+const authSecurity = {
+  failedAttempts: 0,
+  lockUntil: 0
+};
+
+function checkAuthLockout() {
+  const now = Date.now();
+  if (now < authSecurity.lockUntil) {
+    const secs = Math.ceil((authSecurity.lockUntil - now) / 1000);
+    return `Too many failed attempts. Please wait ${secs}s before trying again.`;
+  }
+  return '';
+}
+
+function recordAuthFailure() {
+  authSecurity.failedAttempts += 1;
+  if (authSecurity.failedAttempts >= 5) {
+    authSecurity.lockUntil = Date.now() + 60000;
+    authSecurity.failedAttempts = 0;
+  }
+}
+
+function resetAuthFailures() {
+  authSecurity.failedAttempts = 0;
+  authSecurity.lockUntil = 0;
+}
+
 function initUsers() {
   const stored = loadFromStorage(STORAGE_KEYS.USERS, null);
-  if (!stored || !Array.isArray(stored) || stored.length === 0) {
-    saveToStorage(STORAGE_KEYS.USERS, DEFAULT_USERS);
-    return [...DEFAULT_USERS];
-  }
-  const hasAdmin = stored.some((u) => u.role === 'admin');
-  if (!hasAdmin) {
-    stored.unshift(DEFAULT_USERS[0]);
-    saveToStorage(STORAGE_KEYS.USERS, stored);
-  }
-  return stored;
+  return Array.isArray(stored) ? stored : [];
 }
 
 function initOrders() {
   const stored = loadFromStorage(STORAGE_KEYS.ORDERS, null);
-  if (!stored || !Array.isArray(stored)) {
-    saveToStorage(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
-    return [...INITIAL_ORDERS];
-  }
-  return stored;
+  return Array.isArray(stored) ? stored : [];
 }
 
 const state = {
@@ -366,17 +431,22 @@ function updateHeaderAuthUI() {
   const authBtn = document.getElementById('openAuthBtn');
   const authLabel = document.getElementById('authBtnLabel');
   const adminBtn = document.getElementById('openAdminBtn');
+  const uploadBtn = document.getElementById('openUploadBtn');
+  const isAdmin = isAdminUser();
 
   if (state.currentUser) {
     const firstName = (state.currentUser.name || 'Account').split(' ')[0];
-    authLabel.textContent = isAdminUser() ? `${firstName} (Admin)` : firstName;
+    authLabel.textContent = isAdmin ? `${firstName} (Admin)` : firstName;
     authBtn.classList.add('logged-in');
-    adminBtn.classList.toggle('active-admin', isAdminUser());
   } else {
     authLabel.textContent = 'Login';
     authBtn.classList.remove('logged-in');
-    adminBtn.classList.remove('active-admin');
   }
+
+  // Only show Admin & Upload buttons to authenticated Admins
+  adminBtn.classList.toggle('hidden', !isAdmin);
+  adminBtn.classList.toggle('active-admin', isAdmin);
+  uploadBtn.classList.toggle('hidden', !isAdmin);
 }
 
 function updateBadges() {
@@ -928,25 +998,79 @@ document.getElementById('viewOrdersAfterSuccessBtn').addEventListener('click', (
 const uploadDropzone = document.getElementById('uploadDropzone');
 const dressImageInput = document.getElementById('dressImageInput');
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
+
+function compressImageDataUrl(rawDataUrl, maxDim, callback) {
+  const img = new Image();
+  img.onload = () => {
+    let w = img.width;
+    let h = img.height;
+    if (w > maxDim || h > maxDim) {
+      if (w >= h) {
+        h = Math.round((h * maxDim) / w);
+        w = maxDim;
+      } else {
+        w = Math.round((w * maxDim) / h);
+        h = maxDim;
+      }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    callback(canvas.toDataURL('image/jpeg', 0.82));
+  };
+  img.onerror = () => callback(rawDataUrl);
+  img.src = rawDataUrl;
+}
+
+function updateUploadDiscountPreview() {
+  const price = parseInt(document.getElementById('upPrice').value, 10);
+  const mrp = parseInt(document.getElementById('upMrp').value, 10);
+  const el = document.getElementById('upDiscountPreview');
+  if (price > 0 && mrp > 0) {
+    if (price > mrp) {
+      el.textContent = '⚠️ Selling price is higher than MRP — MRP will automatically match Selling Price.';
+    } else {
+      const off = Math.round(((mrp - price) / mrp) * 100);
+      el.textContent = `✓ Customer saves ₹${mrp - price} (${off}% OFF)`;
+    }
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+document.getElementById('upPrice').addEventListener('input', updateUploadDiscountPreview);
+document.getElementById('upMrp').addEventListener('input', updateUploadDiscountPreview);
+
 function handleDressImageFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    showToast('Please select a valid image file (JPG, PNG, WEBP)');
+  if (!file || !ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    showToast('Only JPG, PNG, or WEBP images are allowed.');
+    return;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    showToast('Image is too large (max 2 MB). Please choose a smaller photo.');
     return;
   }
   const reader = new FileReader();
   reader.onload = (ev) => {
-    state.uploadedImageDataUrl = ev.target.result;
-    document.getElementById('uploadPreviewImg').src = state.uploadedImageDataUrl;
-    document.getElementById('uploadPreviewWrap').classList.remove('hidden');
-    document.getElementById('uploadPlaceholder').classList.add('hidden');
+    compressImageDataUrl(ev.target.result, 800, (optimizedDataUrl) => {
+      state.uploadedImageDataUrl = optimizedDataUrl;
+      document.getElementById('uploadPreviewImg').src = optimizedDataUrl;
+      document.getElementById('uploadPreviewWrap').classList.remove('hidden');
+      document.getElementById('uploadPlaceholder').classList.add('hidden');
 
-    extractDominantRgbFromDataUrl(state.uploadedImageDataUrl, (rgb) => {
-      state.uploadedDominantRgb = rgb;
-      const detected = detectClosestColorName(rgb);
-      document.getElementById('upColor').value = detected;
-      const hint = document.getElementById('uploadColorHint');
-      hint.textContent = `Auto-detected color: ${detected.toUpperCase()}`;
-      hint.classList.remove('hidden');
+      extractDominantRgbFromDataUrl(optimizedDataUrl, (rgb) => {
+        state.uploadedDominantRgb = rgb;
+        const detected = detectClosestColorName(rgb);
+        document.getElementById('upColor').value = detected;
+        const hint = document.getElementById('uploadColorHint');
+        hint.textContent = `Auto-detected color: ${detected.toUpperCase()}`;
+        hint.classList.remove('hidden');
+      });
     });
   };
   reader.readAsDataURL(file);
@@ -1386,7 +1510,7 @@ function setAuthError(elId, msg) {
 }
 
 function clearAllAuthErrors() {
-  ['loginError', 'loginOtpError', 'signupError', 'fpError', 'fpResetError', 'otpVerifyError'].forEach((id) =>
+  ['loginError', 'loginOtpError', 'signupError', 'fpError', 'fpResetError', 'otpVerifyError', 'adminSetupError'].forEach((id) =>
     setAuthError(id, '')
   );
 }
@@ -1432,11 +1556,20 @@ function startOtpCountdown() {
 
 function triggerOtpStep({ purpose, identifier, title, subtitle, payload = null, userId = null }) {
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  state.pendingOtp = { purpose, code, identifier, payload, userId };
+  state.pendingOtp = {
+    purpose,
+    code,
+    identifier,
+    payload,
+    userId,
+    expiresAt: Date.now() + 5 * 60 * 1000, // 5-minute expiry
+    attempts: 0
+  };
 
   document.getElementById('authTabsWrap').classList.add('hidden');
   document.getElementById('forgotPwdView').classList.add('hidden');
   document.getElementById('authProfileView').classList.add('hidden');
+  document.getElementById('adminSetupView').classList.add('hidden');
   document.getElementById('otpVerifyView').classList.remove('hidden');
 
   document.getElementById('otpVerifyTitle').textContent = title;
@@ -1460,12 +1593,31 @@ function switchAuthTab(tabName) {
   document.getElementById('authProfileView').classList.add('hidden');
   document.getElementById('forgotPwdView').classList.add('hidden');
   document.getElementById('otpVerifyView').classList.add('hidden');
+  document.getElementById('adminSetupView').classList.add('hidden');
   document.getElementById('authTabsWrap').classList.remove('hidden');
 
   document.querySelectorAll('.auth-tab').forEach((t) => t.classList.toggle('active', t.dataset.authTab === tabName));
   document.getElementById('loginForm').classList.toggle('hidden', tabName !== 'login');
   document.getElementById('loginOtpForm').classList.add('hidden');
   document.getElementById('signupForm').classList.toggle('hidden', tabName !== 'signup');
+
+  // Show one-time Store Owner Admin Setup prompt ONLY if no Admin exists yet
+  document.getElementById('adminSetupPromptBox').classList.toggle('hidden', hasAnyAdmin());
+}
+
+function openAdminSetupView() {
+  if (hasAnyAdmin()) {
+    showToast('Store Admin is already configured. Please log in with Admin credentials.');
+    switchAuthTab('login');
+    return;
+  }
+  clearAllAuthErrors();
+  hideOtpSimBanner();
+  document.getElementById('authTabsWrap').classList.add('hidden');
+  document.getElementById('forgotPwdView').classList.add('hidden');
+  document.getElementById('otpVerifyView').classList.add('hidden');
+  document.getElementById('authProfileView').classList.add('hidden');
+  document.getElementById('adminSetupView').classList.remove('hidden');
 }
 
 function renderProfileView() {
@@ -1473,6 +1625,7 @@ function renderProfileView() {
   document.getElementById('authTabsWrap').classList.add('hidden');
   document.getElementById('forgotPwdView').classList.add('hidden');
   document.getElementById('otpVerifyView').classList.add('hidden');
+  document.getElementById('adminSetupView').classList.add('hidden');
   document.getElementById('authProfileView').classList.remove('hidden');
 
   const u = state.currentUser;
@@ -1542,23 +1695,77 @@ document.querySelectorAll('.toggle-pwd-btn').forEach((btn) => {
   });
 });
 
-// Quick Demo Login Fill Buttons
-document.getElementById('fillAdminDemoBtn').addEventListener('click', () => {
-  document.getElementById('loginIdentifier').value = 'admin@naina14craftique.com';
-  document.getElementById('loginPassword').value = 'Admin@123';
-  showToast('Admin credentials filled — click Login!');
+// Owner Admin Setup View Buttons & Submit
+document.getElementById('openAdminSetupBtn').addEventListener('click', openAdminSetupView);
+document.getElementById('adminSetupBackBtn').addEventListener('click', () => switchAuthTab('login'));
+
+document.getElementById('adminSetupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setAuthError('adminSetupError', '');
+  if (hasAnyAdmin()) {
+    setAuthError('adminSetupError', 'Admin account already exists. Please sign in.');
+    return;
+  }
+  const name = document.getElementById('asName').value.trim();
+  const idInfo = normalizeIdentifier(document.getElementById('asIdentifier').value);
+  const pwd = document.getElementById('asPassword').value;
+  const confirmPwd = document.getElementById('asConfirmPassword').value;
+
+  if (name.length < 2) {
+    setAuthError('adminSetupError', 'Please enter your name.');
+    return;
+  }
+  if (!idInfo.valid) {
+    setAuthError('adminSetupError', 'Enter a valid email address or 10-digit mobile number.');
+    return;
+  }
+  const pwdErr = validateStrongPassword(pwd);
+  if (pwdErr) {
+    setAuthError('adminSetupError', pwdErr);
+    return;
+  }
+  if (pwd !== confirmPwd) {
+    setAuthError('adminSetupError', 'Passwords do not match.');
+    return;
+  }
+  if (findUserByIdentifier(idInfo.value)) {
+    setAuthError('adminSetupError', 'An account already exists with this email or mobile number.');
+    return;
+  }
+
+  const salt = generateSalt();
+  const hashed = await hashPassword(pwd, salt);
+  const adminUser = {
+    id: 'usr-admin-' + Date.now(),
+    name,
+    identifier: idInfo.value,
+    email: idInfo.type === 'email' ? idInfo.value : '',
+    phone: idInfo.type === 'phone' ? idInfo.value : '',
+    passwordSalt: salt,
+    passwordHash: hashed,
+    role: 'admin',
+    verified: true,
+    createdAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    savedAddress: null
+  };
+
+  state.users.unshift(adminUser);
+  saveToStorage(STORAGE_KEYS.USERS, state.users);
+  e.target.reset();
+  completeLogin(adminUser, `Owner Admin "${adminUser.name}" created securely!`);
+  openAdminDashboard();
 });
 
-document.getElementById('fillCustomerDemoBtn').addEventListener('click', () => {
-  document.getElementById('loginIdentifier').value = 'priya@example.com';
-  document.getElementById('loginPassword').value = 'Priya@123';
-  showToast('Customer credentials filled — click Login!');
-});
-
-// Password Login Submit
-document.getElementById('loginForm').addEventListener('submit', (e) => {
+// Password Login Submit (with SHA-256 verification + lockout protection)
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   setAuthError('loginError', '');
+  const lockMsg = checkAuthLockout();
+  if (lockMsg) {
+    setAuthError('loginError', lockMsg);
+    return;
+  }
+
   const idInfo = normalizeIdentifier(document.getElementById('loginIdentifier').value);
   const pwd = document.getElementById('loginPassword').value;
 
@@ -1567,10 +1774,13 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
     return;
   }
   const user = findUserByIdentifier(idInfo.value);
-  if (!user || user.passwordHash !== pwd) {
-    setAuthError('loginError', 'Invalid email/mobile number or password. Try Forgot Password or Login with OTP.');
+  const validPwd = user ? await verifyPassword(pwd, user) : false;
+  if (!user || !validPwd) {
+    recordAuthFailure();
+    setAuthError('loginError', checkAuthLockout() || 'Invalid email/mobile number or password. Try Forgot Password or Login with OTP.');
     return;
   }
+  resetAuthFailures();
   e.target.reset();
   completeLogin(user, user.role === 'admin' ? `Welcome Admin, ${user.name}!` : `Welcome back, ${user.name}!`);
 });
@@ -1611,8 +1821,8 @@ document.getElementById('loginOtpForm').addEventListener('submit', (e) => {
   });
 });
 
-// Sign Up Submit -> Sends 6-Digit OTP
-document.getElementById('signupForm').addEventListener('submit', (e) => {
+// Sign Up Submit -> Hashes password with salted SHA-256 & Sends 6-Digit OTP
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   setAuthError('signupError', '');
   const name = document.getElementById('suName').value.trim();
@@ -1628,8 +1838,9 @@ document.getElementById('signupForm').addEventListener('submit', (e) => {
     setAuthError('signupError', 'Please enter a valid email address or 10-digit mobile number.');
     return;
   }
-  if (pwd.length < 6) {
-    setAuthError('signupError', 'Password must be at least 6 characters long.');
+  const pwdErr = validateStrongPassword(pwd);
+  if (pwdErr) {
+    setAuthError('signupError', pwdErr);
     return;
   }
   if (pwd !== confirmPwd) {
@@ -1641,10 +1852,13 @@ document.getElementById('signupForm').addEventListener('submit', (e) => {
     return;
   }
 
+  const salt = generateSalt();
+  const passwordHash = await hashPassword(pwd, salt);
+
   triggerOtpStep({
     purpose: 'signup',
     identifier: idInfo.value,
-    payload: { name, idInfo, passwordHash: pwd },
+    payload: { name, idInfo, passwordSalt: salt, passwordHash },
     title: 'Verify Your Account',
     subtitle: `Enter the 6-digit verification OTP sent to ${idInfo.value}.`
   });
@@ -1684,15 +1898,26 @@ document.getElementById('forgotRequestForm').addEventListener('submit', (e) => {
   });
 });
 
-// Shared 6-Digit OTP Verification Submit
+// Shared 6-Digit OTP Verification Submit (with expiry & max 5 attempts)
 document.getElementById('otpVerifyForm').addEventListener('submit', (e) => {
   e.preventDefault();
   setAuthError('otpVerifyError', '');
   const entered = document.getElementById('otpCodeInput').value.trim();
 
   if (!state.pendingOtp) return;
+  if (Date.now() > state.pendingOtp.expiresAt) {
+    setAuthError('otpVerifyError', 'This OTP has expired. Click Resend OTP to get a new code.');
+    return;
+  }
   if (entered !== state.pendingOtp.code) {
-    setAuthError('otpVerifyError', 'Incorrect 6-digit OTP. Please check the verification banner above.');
+    state.pendingOtp.attempts += 1;
+    if (state.pendingOtp.attempts >= 5) {
+      state.pendingOtp = null;
+      clearInterval(state.otpTimerInterval);
+      setAuthError('otpVerifyError', 'Too many wrong OTP attempts. Please go back and request a new OTP.');
+      return;
+    }
+    setAuthError('otpVerifyError', `Incorrect 6-digit OTP (${5 - state.pendingOtp.attempts} attempts left).`);
     return;
   }
 
@@ -1707,6 +1932,7 @@ document.getElementById('otpVerifyForm').addEventListener('submit', (e) => {
       identifier: payload.idInfo.value,
       email: payload.idInfo.type === 'email' ? payload.idInfo.value : '',
       phone: payload.idInfo.type === 'phone' ? payload.idInfo.value : '',
+      passwordSalt: payload.passwordSalt,
       passwordHash: payload.passwordHash,
       role: 'customer',
       verified: true,
@@ -1740,6 +1966,8 @@ document.getElementById('resendOtpBtn').addEventListener('click', () => {
   if (!state.pendingOtp) return;
   const newCode = String(Math.floor(100000 + Math.random() * 900000));
   state.pendingOtp.code = newCode;
+  state.pendingOtp.expiresAt = Date.now() + 5 * 60 * 1000;
+  state.pendingOtp.attempts = 0;
   showOtpSimBanner(state.pendingOtp.identifier, newCode, 'New Resent OTP');
   startOtpCountdown();
   showToast('New 6-digit OTP sent!');
@@ -1751,15 +1979,16 @@ document.getElementById('otpCancelBtn').addEventListener('click', () => {
   switchAuthTab('login');
 });
 
-// Forgot Password Step 2: Save New Password
-document.getElementById('forgotResetForm').addEventListener('submit', (e) => {
+// Forgot Password Step 2: Save New Salted SHA-256 Hashed Password
+document.getElementById('forgotResetForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   setAuthError('fpResetError', '');
   const newPwd = document.getElementById('fpNewPassword').value;
   const confirmPwd = document.getElementById('fpConfirmPassword').value;
 
-  if (newPwd.length < 6) {
-    setAuthError('fpResetError', 'New password must be at least 6 characters.');
+  const pwdErr = validateStrongPassword(newPwd);
+  if (pwdErr) {
+    setAuthError('fpResetError', pwdErr);
     return;
   }
   if (newPwd !== confirmPwd) {
@@ -1772,11 +2001,13 @@ document.getElementById('forgotResetForm').addEventListener('submit', (e) => {
     setAuthError('fpResetError', 'Session expired. Please restart password reset.');
     return;
   }
-  state.users[idx].passwordHash = newPwd;
+  const salt = generateSalt();
+  state.users[idx].passwordSalt = salt;
+  state.users[idx].passwordHash = await hashPassword(newPwd, salt);
   saveToStorage(STORAGE_KEYS.USERS, state.users);
   state.forgotVerifiedUserId = null;
   e.target.reset();
-  completeLogin(state.users[idx], 'Password updated successfully! You are now logged in.');
+  completeLogin(state.users[idx], 'Password updated securely! You are now logged in.');
 });
 
 // Profile View Buttons
@@ -1803,9 +2034,14 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
 // ============================================================
 function openAdminDashboard() {
   if (!isAdminUser()) {
-    showToast('Please sign in with Admin credentials to open Admin Dashboard.');
+    if (!hasAnyAdmin()) {
+      openModal('authModal');
+      openAdminSetupView();
+      showToast('Set up your private Store Owner Admin account first.');
+      return;
+    }
+    showToast('Please sign in with your Admin credentials to open the Admin Dashboard.');
     openAuthModal('login');
-    document.getElementById('loginIdentifier').value = 'admin@naina14craftique.com';
     return;
   }
   renderAdminDashboard();
@@ -1982,10 +2218,24 @@ function renderAdminProducts() {
         <img src="${p.image}" alt="${escapeHtml(p.title)}" />
         <div class="admin-prod-info">
           <div class="admin-prod-title" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</div>
-          <div class="admin-prod-meta">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Yrs · Stock: ${p.stock || 20}</div>
-          <div style="font-size:0.86rem; font-weight:800; margin-bottom:0.4rem;">₹${p.price} <span style="font-weight:500; color:var(--muted); text-decoration:line-through; font-size:0.76rem;">₹${p.mrp}</span></div>
+          <div class="admin-prod-meta">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Yrs</div>
+          <div class="inline-price-row">
+            <div class="inline-price-field">
+              <label>Price (₹)</label>
+              <input type="number" min="99" value="${p.price}" data-inline-price="${escapeHtml(p.id)}" />
+            </div>
+            <div class="inline-price-field">
+              <label>MRP (₹)</label>
+              <input type="number" min="99" value="${p.mrp}" data-inline-mrp="${escapeHtml(p.id)}" />
+            </div>
+            <div class="inline-price-field">
+              <label>Stock</label>
+              <input type="number" min="0" value="${p.stock ?? 20}" data-inline-stock="${escapeHtml(p.id)}" />
+            </div>
+          </div>
           <div class="admin-prod-actions">
-            <button type="button" class="btn btn-sm btn-outline" data-admin-edit="${escapeHtml(p.id)}">Edit</button>
+            <button type="button" class="btn btn-sm btn-primary" data-admin-save-price="${escapeHtml(p.id)}">Save Price</button>
+            <button type="button" class="btn btn-sm btn-outline" data-admin-edit="${escapeHtml(p.id)}">Edit All</button>
             <button type="button" class="btn btn-sm btn-danger-outline" data-admin-delete="${escapeHtml(p.id)}">Delete</button>
           </div>
         </div>
@@ -1993,6 +2243,28 @@ function renderAdminProducts() {
     `
     )
     .join('');
+
+  container.querySelectorAll('[data-admin-save-price]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.adminSavePrice;
+      const prod = state.products.find((x) => x.id === id);
+      if (!prod) return;
+      const newPrice = parseInt(container.querySelector(`[data-inline-price="${id}"]`).value, 10);
+      const newMrp = parseInt(container.querySelector(`[data-inline-mrp="${id}"]`).value, 10);
+      const newStock = parseInt(container.querySelector(`[data-inline-stock="${id}"]`).value, 10);
+      if (!newPrice || newPrice < 99) {
+        showToast('Selling price must be at least ₹99.');
+        return;
+      }
+      prod.price = newPrice;
+      prod.mrp = Math.max(newPrice, newMrp || newPrice);
+      prod.stock = Math.max(0, isNaN(newStock) ? 20 : newStock);
+      saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+      renderProducts();
+      renderAdminProducts();
+      showToast(`Updated "${prod.title}" → ₹${prod.price} (Stock: ${prod.stock})`);
+    });
+  });
 
   container.querySelectorAll('[data-admin-edit]').forEach((btn) => {
     btn.addEventListener('click', () => openUploadDressModal(btn.dataset.adminEdit));
@@ -2102,6 +2374,56 @@ document.getElementById('adminUserSearch').addEventListener('input', renderAdmin
 document.getElementById('adminQuickUploadBtn').addEventListener('click', () => openUploadDressModal());
 document.getElementById('adminAddProductBtn').addEventListener('click', () => openUploadDressModal());
 
+// Admin Export & Import Store Backup (JSON)
+document.getElementById('adminExportBtn').addEventListener('click', () => {
+  if (!isAdminUser()) return;
+  const backup = {
+    store: 'naina14_craftique',
+    exportedAt: new Date().toISOString(),
+    products: state.products,
+    orders: state.orders
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `naina14_craftique-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Store catalog & orders backup downloaded!');
+});
+
+document.getElementById('adminImportBtn').addEventListener('click', () => {
+  if (!isAdminUser()) return;
+  document.getElementById('adminImportFile').click();
+});
+
+document.getElementById('adminImportFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed.products)) {
+        state.products = parsed.products;
+        saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+      }
+      if (Array.isArray(parsed.orders)) {
+        state.orders = parsed.orders;
+        saveToStorage(STORAGE_KEYS.ORDERS, state.orders);
+      }
+      renderProducts();
+      renderAdminDashboard();
+      showToast('Backup restored successfully!');
+    } catch {
+      showToast('Invalid backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
 // ============================================================
 // Customer Orders & Wishlist Modals
 // ============================================================
@@ -2210,6 +2532,7 @@ document.querySelectorAll('.modal-overlay, .drawer-overlay').forEach((overlay) =
 });
 
 document.getElementById('openAdminBtn').addEventListener('click', openAdminDashboard);
+document.getElementById('footerAdminLink').addEventListener('click', openAdminDashboard);
 document.getElementById('openUploadBtn').addEventListener('click', () => openUploadDressModal());
 document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
 document.getElementById('openOrdersBtn').addEventListener('click', renderOrdersModal);

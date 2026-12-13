@@ -52,11 +52,11 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
-        <button class="action-btn admin-btn" id="openAdminBtn" title="Admin Dashboard">
+        <button class="action-btn admin-btn hidden" id="openAdminBtn" title="Admin Dashboard">
           <span class="action-icon">🛡️</span>
           <span class="action-label">Admin</span>
         </button>
-        <button class="action-btn seller-btn" id="openUploadBtn" title="Upload New Dress">
+        <button class="action-btn seller-btn hidden" id="openUploadBtn" title="Upload New Dress">
           <span>＋</span>
           <span class="action-label">Upload</span>
         </button>
@@ -256,7 +256,7 @@
           <div id="uploadPlaceholder">
             <span class="drop-icon">📸</span>
             <p><strong>Click to upload dress image</strong> or drag &amp; drop</p>
-            <small>JPG, PNG, WEBP supported · Dominant color auto-detected for Visual Search</small>
+            <small>JPG, PNG, WEBP (Max 2 MB) · Auto-compressed &amp; color-detected for Visual Search</small>
           </div>
         </div>
 
@@ -313,6 +313,7 @@
             <input type="number" id="upMrp" required min="99" placeholder="999" />
           </div>
         </div>
+        <div class="discount-live-bar hidden" id="upDiscountPreview"></div>
 
         <div class="form-row">
           <div class="form-field">
@@ -586,7 +587,12 @@
           <span class="role-badge admin-badge">🛡️ Admin Control Center</span>
           <h2 style="margin-top:0.25rem;">naina14_craftique Store Management</h2>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="adminQuickUploadBtn">＋ Upload New Dress</button>
+        <div class="admin-head-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="adminExportBtn" title="Download backup JSON">⬇ Export Backup</button>
+          <button type="button" class="btn btn-outline btn-sm" id="adminImportBtn" title="Restore backup JSON">⬆ Import</button>
+          <input type="file" id="adminImportFile" accept="application/json" hidden />
+          <button type="button" class="btn btn-primary btn-sm" id="adminQuickUploadBtn">＋ Upload New Dress</button>
+        </div>
       </div>
 
       <!-- KPI Summary Cards -->
@@ -706,14 +712,11 @@
           <div class="auth-error hidden" id="loginError"></div>
           <button type="submit" class="btn btn-primary btn-full">Login</button>
 
-          <!-- Quick Demo Credentials Box -->
-          <div class="demo-creds-box">
-            <div class="demo-creds-title">Quick Test Accounts</div>
-            <div class="demo-creds-btns">
-              <button type="button" class="btn btn-sm btn-outline" id="fillAdminDemoBtn">🛡️ Fill Admin Login</button>
-              <button type="button" class="btn btn-sm btn-outline" id="fillCustomerDemoBtn">👤 Fill Customer</button>
-            </div>
-            <small>Admin: <code>admin@naina14craftique.com</code> / <code>Admin@123</code></small>
+          <!-- Owner Admin Setup Banner (shown only if no Admin exists yet) -->
+          <div class="admin-setup-banner hidden" id="adminSetupPromptBox">
+            <div class="demo-creds-title">🛡️ Store Owner Setup</div>
+            <p style="font-size:0.78rem; color:#475569; margin:0;">No Admin account has been configured yet. Set your own private Admin credentials (stored with salted SHA-256 hash).</p>
+            <button type="button" class="btn btn-sm btn-outline" id="openAdminSetupBtn">Create Store Owner Admin Account</button>
           </div>
         </form>
 
@@ -744,20 +747,54 @@
             <div class="form-field">
               <label for="suPassword">Create Password *</label>
               <div class="password-wrap">
-                <input type="password" id="suPassword" required minlength="6" placeholder="Min 6 characters" />
+                <input type="password" id="suPassword" required minlength="8" placeholder="Min 8 chars (letter + number)" />
                 <button type="button" class="toggle-pwd-btn" data-toggle-pwd="suPassword">Show</button>
               </div>
             </div>
             <div class="form-field">
               <label for="suConfirmPassword">Confirm Password *</label>
               <div class="password-wrap">
-                <input type="password" id="suConfirmPassword" required minlength="6" placeholder="Re-enter password" />
+                <input type="password" id="suConfirmPassword" required minlength="8" placeholder="Re-enter password" />
                 <button type="button" class="toggle-pwd-btn" data-toggle-pwd="suConfirmPassword">Show</button>
               </div>
             </div>
           </div>
           <div class="auth-error hidden" id="signupError"></div>
           <button type="submit" class="btn btn-primary btn-full">Send OTP &amp; Verify Account</button>
+        </form>
+      </div>
+
+      <!-- First-Time Store Owner Admin Setup View -->
+      <div id="adminSetupView" class="hidden">
+        <span class="role-badge admin-badge">🛡️ One-Time Store Owner Setup</span>
+        <h2 style="margin-top:0.35rem;">Create Admin Account</h2>
+        <p class="modal-sub">Set your private Owner Admin email/phone and a strong password. Passwords are hashed using SHA-256 and never stored in code.</p>
+        <form id="adminSetupForm" class="form-stack">
+          <div class="form-field">
+            <label for="asName">Owner / Admin Name *</label>
+            <input type="text" id="asName" required placeholder="Poornima" />
+          </div>
+          <div class="form-field">
+            <label for="asIdentifier">Admin Email or 10-Digit Mobile *</label>
+            <input type="text" id="asIdentifier" required placeholder="owner@naina14craftique.com or 9876543210" />
+          </div>
+          <div class="form-field">
+            <label for="asPassword">Strong Admin Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="asPassword" required minlength="8" placeholder="Min 8 chars with letter &amp; number" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="asPassword">Show</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="asConfirmPassword">Confirm Admin Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="asConfirmPassword" required minlength="8" placeholder="Re-enter admin password" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="asConfirmPassword">Show</button>
+            </div>
+          </div>
+          <div class="auth-error hidden" id="adminSetupError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Create Private Admin &amp; Open Dashboard</button>
+          <button type="button" class="link-btn" id="adminSetupBackBtn" style="text-align:center;">← Back to Login</button>
         </form>
       </div>
 
@@ -781,14 +818,14 @@
           <div class="form-field">
             <label for="fpNewPassword">New Password *</label>
             <div class="password-wrap">
-              <input type="password" id="fpNewPassword" required minlength="6" placeholder="Min 6 characters" />
+              <input type="password" id="fpNewPassword" required minlength="8" placeholder="Min 8 chars (letter + number)" />
               <button type="button" class="toggle-pwd-btn" data-toggle-pwd="fpNewPassword">Show</button>
             </div>
           </div>
           <div class="form-field">
             <label for="fpConfirmPassword">Confirm New Password *</label>
             <div class="password-wrap">
-              <input type="password" id="fpConfirmPassword" required minlength="6" placeholder="Re-enter new password" />
+              <input type="password" id="fpConfirmPassword" required minlength="8" placeholder="Re-enter new password" />
               <button type="button" class="toggle-pwd-btn" data-toggle-pwd="fpConfirmPassword">Show</button>
             </div>
           </div>
@@ -843,6 +880,9 @@
           <li>Cash on Delivery (COD)</li>
           <li>OTP-Verified Handover</li>
           <li>Free Pan-India Delivery</li>
+          <li style="margin-top:0.45rem;">
+            <button type="button" class="link-btn" id="footerAdminLink" style="font-size:0.78rem; color:var(--muted);">🛡️ Store Owner / Admin Portal</button>
+          </li>
         </ul>
       </div>
     </div>
