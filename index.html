@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LittleBloom — Baby &amp; Girls Dresses (0–15 Years)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="top-strip">
+    <span>Free Delivery on all orders</span>
+    <span>•</span>
+    <span>Cash on Delivery &amp; PhonePe Available</span>
+    <span>•</span>
+    <span>OTP-Verified Safe Delivery</span>
+    <span>•</span>
+    <span>Google Maps Auto-Location Delivery</span>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo" id="logoReset">
+        <span class="logo-icon">✿</span>
+        <div>
+          <span class="logo-name">LittleBloom</span>
+          <span class="logo-sub">Girls Fashion · 0–15 Yrs</span>
+        </div>
+      </a>
+
+      <!-- Search Bar with Image Search -->
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search 'Pink party frock', 'Lehenga 5-10 yrs', 'Cotton under 600', '12 year gown'..."
+          autocomplete="off"
+        />
+        <button class="clear-search-btn hidden" id="clearSearchBtn" title="Clear search">✕</button>
+        <button class="visual-search-btn" id="openVisualSearchBtn" title="Search by Image">
+          <span class="cam-icon">📷</span>
+          <span class="cam-label">Image Search</span>
+        </button>
+        <div class="search-suggestions hidden" id="searchSuggestions"></div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <button class="action-btn admin-btn" id="openAdminBtn" title="Admin Dashboard">
+          <span class="action-icon">🛡️</span>
+          <span class="action-label">Admin</span>
+        </button>
+        <button class="action-btn seller-btn" id="openUploadBtn" title="Upload New Dress">
+          <span>＋</span>
+          <span class="action-label">Upload</span>
+        </button>
+        <button class="action-btn account-btn" id="openAuthBtn" title="Login or Account">
+          <span class="action-icon">👤</span>
+          <span class="action-label" id="authBtnLabel">Login</span>
+        </button>
+        <button class="action-btn" id="openOrdersBtn" title="My Orders">
+          <span class="action-icon">📦</span>
+          <span class="action-label">Orders</span>
+        </button>
+        <button class="action-btn" id="openWishlistBtn" title="Wishlist">
+          <span class="action-icon">♡</span>
+          <span class="action-label">Wishlist</span>
+          <span class="badge hidden" id="wishlistCount">0</span>
+        </button>
+        <button class="action-btn cart-btn" id="openCartBtn" title="Shopping Cart">
+          <span class="action-icon">🛒</span>
+          <span class="action-label">Cart</span>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Navigation Bar -->
+    <nav class="cat-nav" id="categoryNav">
+      <button class="cat-pill active" data-category="all">All Dresses</button>
+      <button class="cat-pill" data-category="Party Wear">Party Wear</button>
+      <button class="cat-pill" data-category="Ethnic & Lehenga">Ethnic &amp; Lehenga</button>
+      <button class="cat-pill" data-category="Cotton Casuals">Cotton Casuals</button>
+      <button class="cat-pill" data-category="Princess Gowns">Princess Gowns</button>
+      <button class="cat-pill" data-category="Denim & Dungarees">Denim &amp; Dungarees</button>
+      <button class="cat-pill" data-category="Festive">Festive</button>
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero" id="heroSection">
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="hero-tag">Lowest Prices · Best Quality · 0–15 Years</span>
+        <h1>Adorable Dresses for Baby Girls &amp; Teens (0–15 Years)</h1>
+        <p>From soft cotton frocks for newborns to sparkling party gowns and festive lehengas for 15-year-olds. Pay easily with <strong>PhonePe UPI</strong> or <strong>Cash on Delivery</strong> with OTP-verified doorstep delivery.</p>
+        <div class="hero-perks">
+          <div class="perk"><span>🚚</span> Free Delivery</div>
+          <div class="perk"><span>💵</span> Cash on Delivery</div>
+          <div class="perk"><span>📱</span> PhonePe UPI</div>
+          <div class="perk"><span>📍</span> Live Map Address</div>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="shopNowBtn">Explore Collection</button>
+          <button class="btn btn-outline" id="heroVisualSearchBtn">📷 Search by Photo</button>
+        </div>
+      </div>
+      <div class="hero-age-cards">
+        <button class="age-quick-card" data-age="0-2">
+          <span class="age-emoji">👶</span>
+          <strong>0–2 Years</strong>
+          <small>Infants &amp; Toddlers</small>
+        </button>
+        <button class="age-quick-card" data-age="2-5">
+          <span class="age-emoji">🎀</span>
+          <strong>2–5 Years</strong>
+          <small>Little Princesses</small>
+        </button>
+        <button class="age-quick-card" data-age="5-10">
+          <span class="age-emoji">🌸</span>
+          <strong>5–10 Years</strong>
+          <small>Junior Fashion</small>
+        </button>
+        <button class="age-quick-card" data-age="10-15">
+          <span class="age-emoji">✨</span>
+          <strong>10–15 Years</strong>
+          <small>Pre-Teen &amp; Teen</small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Visual Search Banner -->
+  <div class="visual-banner hidden" id="visualSearchBanner">
+    <div class="visual-banner-inner">
+      <img id="visualBannerThumb" src="" alt="Uploaded search image" />
+      <div>
+        <strong id="visualBannerTitle">Showing dresses matching your photo</strong>
+        <p id="visualBannerSubtitle">Detected dominant color &amp; style</p>
+      </div>
+      <span class="detected-swatch" id="visualBannerSwatch" title="Detected color"></span>
+      <button class="btn btn-sm btn-outline" id="clearVisualSearchBtn">Clear Image Search</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-layout" id="catalogSection">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+      <div class="filter-header">
+        <h3>Filters</h3>
+        <button class="link-btn" id="resetFiltersBtn">Reset All</button>
+      </div>
+
+      <div class="filter-group">
+        <h4>Age Group</h4>
+        <label class="filter-check"><input type="checkbox" name="age" value="0-2" /> 0–2 Years (Baby)</label>
+        <label class="filter-check"><input type="checkbox" name="age" value="2-5" /> 2–5 Years (Toddler)</label>
+        <label class="filter-check"><input type="checkbox" name="age" value="5-10" /> 5–10 Years (Junior)</label>
+        <label class="filter-check"><input type="checkbox" name="age" value="10-15" /> 10–15 Years (Teen)</label>
+      </div>
+
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <label class="filter-radio"><input type="radio" name="price" value="all" checked /> All Prices</label>
+        <label class="filter-radio"><input type="radio" name="price" value="0-499" /> Under ₹499</label>
+        <label class="filter-radio"><input type="radio" name="price" value="500-999" /> ₹500 – ₹999</label>
+        <label class="filter-radio"><input type="radio" name="price" value="1000-1999" /> ₹1,000 – ₹1,999</label>
+        <label class="filter-radio"><input type="radio" name="price" value="2000-99999" /> ₹2,000 &amp; Above</label>
+      </div>
+
+      <div class="filter-group">
+        <h4>Color</h4>
+        <div class="color-swatches" id="colorSwatches">
+          <button class="swatch active" data-color="all" title="All Colors">All</button>
+          <button class="swatch" data-color="pink" style="--c:#f43397" title="Pink"></button>
+          <button class="swatch" data-color="red" style="--c:#e11d48" title="Red"></button>
+          <button class="swatch" data-color="blue" style="--c:#2563eb" title="Blue"></button>
+          <button class="swatch" data-color="yellow" style="--c:#eab308" title="Yellow"></button>
+          <button class="swatch" data-color="purple" style="--c:#9333ea" title="Purple"></button>
+          <button class="swatch" data-color="green" style="--c:#16a34a" title="Green"></button>
+          <button class="swatch" data-color="peach" style="--c:#fb923c" title="Peach / Orange"></button>
+          <button class="swatch" data-color="white" style="--c:#f8fafc; border-color:#cbd5e1" title="White / Cream"></button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h4>Rating</h4>
+        <label class="filter-radio"><input type="radio" name="rating" value="0" checked /> All Ratings</label>
+        <label class="filter-radio"><input type="radio" name="rating" value="4" /> 4.0★ &amp; Above</label>
+        <label class="filter-radio"><input type="radio" name="rating" value="4.5" /> 4.5★ &amp; Above</label>
+      </div>
+    </aside>
+
+    <!-- Product Grid Area -->
+    <section class="catalog-area">
+      <div class="catalog-toolbar">
+        <div>
+          <h2 id="catalogHeading">Products For You</h2>
+          <p class="result-count" id="resultCount">Showing 0 dresses</p>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortSelect">Sort by:</label>
+          <select id="sortSelect">
+            <option value="relevance">Relevance</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="discount">Biggest Discount</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">👗</div>
+        <h3>No matching dresses found</h3>
+        <p>Try a different search keyword, age group, or ask Admin to upload a new dress to the catalog.</p>
+        <button class="btn btn-primary" id="emptyResetBtn">Show All Dresses</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay hidden" id="productModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="productModal">✕</button>
+      <div class="product-detail-layout" id="productDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- Upload / Edit Dress (Admin / Seller) Modal -->
+  <div class="modal-overlay hidden" id="uploadModal">
+    <div class="modal">
+      <button class="modal-close" data-close="uploadModal">✕</button>
+      <h2 id="uploadModalTitle">Upload New Dress</h2>
+      <p class="modal-sub" id="uploadModalSub">Add a baby girl or teen dress (0–15 years) with your own photo to the live store.</p>
+      <form id="uploadForm" class="form-stack">
+        <input type="hidden" id="editProductId" value="" />
+        <div class="upload-dropzone" id="uploadDropzone">
+          <input type="file" id="dressImageInput" accept="image/*" hidden />
+          <div id="uploadPreviewWrap" class="hidden">
+            <img id="uploadPreviewImg" src="" alt="Dress preview" />
+            <div class="upload-preview-actions">
+              <button type="button" class="btn btn-sm btn-outline" id="changePhotoBtn">Change Photo</button>
+              <span class="detected-color-hint hidden" id="uploadColorHint"></span>
+            </div>
+          </div>
+          <div id="uploadPlaceholder">
+            <span class="drop-icon">📸</span>
+            <p><strong>Click to upload dress image</strong> or drag &amp; drop</p>
+            <small>JPG, PNG, WEBP supported · Dominant color auto-detected for Visual Search</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upTitle">Dress Name *</label>
+            <input type="text" id="upTitle" required placeholder="e.g. Pink Net Princess Frock" />
+          </div>
+          <div class="form-field">
+            <label for="upCategory">Category *</label>
+            <select id="upCategory" required>
+              <option value="Party Wear">Party Wear</option>
+              <option value="Ethnic & Lehenga">Ethnic &amp; Lehenga</option>
+              <option value="Cotton Casuals">Cotton Casuals</option>
+              <option value="Princess Gowns">Princess Gowns</option>
+              <option value="Denim & Dungarees">Denim &amp; Dungarees</option>
+              <option value="Festive">Festive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upAge">Age Group *</label>
+            <select id="upAge" required>
+              <option value="0-2">0–2 Years (Baby)</option>
+              <option value="2-5">2–5 Years (Toddler)</option>
+              <option value="5-10">5–10 Years (Junior)</option>
+              <option value="10-15">10–15 Years (Teen)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="upColor">Primary Color *</label>
+            <select id="upColor" required>
+              <option value="pink">Pink</option>
+              <option value="red">Red</option>
+              <option value="blue">Blue</option>
+              <option value="yellow">Yellow</option>
+              <option value="purple">Purple</option>
+              <option value="green">Green</option>
+              <option value="peach">Peach / Orange</option>
+              <option value="white">White / Cream</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upPrice">Selling Price (₹) *</label>
+            <input type="number" id="upPrice" required min="99" placeholder="549" />
+          </div>
+          <div class="form-field">
+            <label for="upMrp">MRP (₹) *</label>
+            <input type="number" id="upMrp" required min="99" placeholder="999" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upFabric">Fabric</label>
+            <input type="text" id="upFabric" placeholder="e.g. 100% Pure Cotton / Soft Net" />
+          </div>
+          <div class="form-field">
+            <label for="upStock">Stock Quantity</label>
+            <input type="number" id="upStock" min="1" value="20" placeholder="20" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="upDesc">Description</label>
+          <textarea id="upDesc" rows="2" placeholder="Soft cotton lining, breathable fabric, ideal for birthdays &amp; festive occasions."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="uploadSubmitBtn">Publish Dress to Store</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Visual Search (Search by Image) Modal -->
+  <div class="modal-overlay hidden" id="visualSearchModal">
+    <div class="modal">
+      <button class="modal-close" data-close="visualSearchModal">✕</button>
+      <h2>📷 Search by Image</h2>
+      <p class="modal-sub">Upload or drag &amp; drop any dress photo and we'll find visually similar dresses in our store by color &amp; tone.</p>
+      <div class="upload-dropzone" id="visualDropzone">
+        <input type="file" id="visualImageInput" accept="image/*" hidden />
+        <span class="drop-icon">🖼️</span>
+        <p><strong>Choose a photo from your device</strong> or drag &amp; drop</p>
+        <small>Instant visual matching directly in your browser</small>
+      </div>
+      <div class="sample-visuals">
+        <p class="sample-label">Or try a quick visual match:</p>
+        <div class="sample-chips">
+          <button type="button" class="sample-chip" data-sample-color="pink">🎀 Pink Frock</button>
+          <button type="button" class="sample-chip" data-sample-color="red">❤️ Red Lehenga</button>
+          <button type="button" class="sample-chip" data-sample-color="blue">💙 Blue Gown</button>
+          <button type="button" class="sample-chip" data-sample-color="yellow">🌼 Yellow Festive</button>
+          <button type="button" class="sample-chip" data-sample-color="purple">💜 Lavender Party</button>
+          <button type="button" class="sample-chip" data-sample-color="green">🌿 Green Pattu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-overlay hidden" id="cartDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Shopping Cart (<span id="drawerCartCount">0</span>)</h3>
+        <button class="modal-close static" data-close="cartDrawer">✕</button>
+      </div>
+      <div class="drawer-body" id="cartItemsContainer"></div>
+      <div class="drawer-footer" id="cartFooter">
+        <div class="price-summary">
+          <div class="price-row"><span>Total MRP</span><span id="cartMrp">₹0</span></div>
+          <div class="price-row discount"><span>Discount</span><span id="cartDiscount">-₹0</span></div>
+          <div class="price-row"><span>Delivery</span><span class="free-tag">FREE</span></div>
+          <div class="price-row total"><span>Order Total</span><span id="cartTotal">₹0</span></div>
+        </div>
+        <button class="btn btn-primary btn-full" id="proceedCheckoutBtn">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal (Google Maps Auto-Location + PhonePe + Cash on Delivery) -->
+  <div class="modal-overlay hidden" id="checkoutModal">
+    <div class="modal modal-xl">
+      <button class="modal-close" data-close="checkoutModal">✕</button>
+      <h2>Checkout</h2>
+      <div id="checkoutFormView">
+        <form id="checkoutForm" class="checkout-grid">
+          <div class="checkout-left">
+            <h3>1. Delivery Address &amp; Google Maps Location</h3>
+
+            <!-- Auto-Location & Google Maps Card -->
+            <div class="location-card">
+              <div class="location-card-top">
+                <button type="button" class="btn btn-sm btn-gps" id="detectLocationBtn">
+                  📍 Auto-Detect My Location (GPS)
+                </button>
+                <span class="location-status" id="locationStatus">Enable GPS or search a place to pin on Google Maps</span>
+              </div>
+
+              <div class="map-search-row">
+                <input
+                  type="text"
+                  id="mapSearchInput"
+                  placeholder="Search area, street, landmark, or pincode (e.g. Indiranagar Bengaluru)..."
+                />
+                <button type="button" class="btn btn-sm btn-outline" id="mapSearchBtn">Find on Map</button>
+              </div>
+
+              <div class="quick-city-chips">
+                <span>Quick pin:</span>
+                <button type="button" class="city-chip" data-lat="12.9716" data-lng="77.5946" data-city="Bengaluru" data-state="Karnataka" data-pin="560001">Bengaluru</button>
+                <button type="button" class="city-chip" data-lat="19.0760" data-lng="72.8777" data-city="Mumbai" data-state="Maharashtra" data-pin="400001">Mumbai</button>
+                <button type="button" class="city-chip" data-lat="28.6139" data-lng="77.2090" data-city="New Delhi" data-state="Delhi" data-pin="110001">Delhi</button>
+                <button type="button" class="city-chip" data-lat="17.3850" data-lng="78.4867" data-city="Hyderabad" data-state="Telangana" data-pin="500001">Hyderabad</button>
+                <button type="button" class="city-chip" data-lat="13.0827" data-lng="80.2707" data-city="Chennai" data-state="Tamil Nadu" data-pin="600001">Chennai</button>
+              </div>
+
+              <div class="map-preview-wrap">
+                <iframe
+                  id="checkoutMapFrame"
+                  class="map-iframe"
+                  title="Delivery Location on Google Maps"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://maps.google.com/maps?q=12.9716,77.5946&z=13&output=embed"
+                ></iframe>
+                <div class="map-footer-bar">
+                  <span class="coords-pill" id="coordsDisplay">📍 Pin: 12.9716, 77.5946</span>
+                  <a id="openGoogleMapsLink" href="https://www.google.com/maps?q=12.9716,77.5946" target="_blank" rel="noopener noreferrer" class="link-btn">
+                    Open in Google Maps ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:0.85rem;">
+              <div class="form-field">
+                <label for="coName">Full Name *</label>
+                <input type="text" id="coName" required placeholder="Priya Sharma" />
+              </div>
+              <div class="form-field">
+                <label for="coPhone">Mobile Number *</label>
+                <input type="tel" id="coPhone" required pattern="[0-9]{10}" placeholder="9876543210" />
+              </div>
+            </div>
+            <div class="form-field" style="margin-top:0.75rem;">
+              <label for="coAddress">House No., Building, Street, Area *</label>
+              <input type="text" id="coAddress" required placeholder="Flat 204, Rose Residency, MG Road" />
+            </div>
+            <div class="form-row" style="margin-top:0.75rem;">
+              <div class="form-field">
+                <label for="coLandmark">Landmark (Optional)</label>
+                <input type="text" id="coLandmark" placeholder="Near Central Metro / School" />
+              </div>
+              <div class="form-field">
+                <label for="coCity">City *</label>
+                <input type="text" id="coCity" required placeholder="Bengaluru" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:0.75rem;">
+              <div class="form-field">
+                <label for="coState">State *</label>
+                <input type="text" id="coState" required placeholder="Karnataka" />
+              </div>
+              <div class="form-field">
+                <label for="coPincode">Pincode *</label>
+                <input type="text" id="coPincode" required pattern="[0-9]{6}" placeholder="560001" />
+              </div>
+            </div>
+            <label class="filter-check" style="margin-top:0.65rem;">
+              <input type="checkbox" id="saveAddressCheckbox" checked />
+              Save this delivery address &amp; map pin to my account
+            </label>
+
+            <h3 style="margin-top:1.25rem;">2. Payment Method</h3>
+            <div class="payment-options">
+              <label class="payment-card active" id="payPhonePeCard">
+                <input type="radio" name="paymentMethod" value="PhonePe" checked />
+                <div class="pay-badge phonepe-badge">Pe</div>
+                <div class="pay-info">
+                  <strong>PhonePe / UPI</strong>
+                  <small>Instant payment via PhonePe UPI ID or Scan QR Code</small>
+                </div>
+              </label>
+
+              <div class="phonepe-box" id="phonePeDetails">
+                <div class="phonepe-qr">
+                  <div class="qr-mock" aria-label="PhonePe UPI QR Code">
+                    <svg viewBox="0 0 80 80" width="74" height="74" aria-hidden="true">
+                      <rect width="80" height="80" fill="#fff"/>
+                      <rect x="4" y="4" width="22" height="22" fill="none" stroke="#5f259f" stroke-width="4"/>
+                      <rect x="10" y="10" width="10" height="10" fill="#5f259f"/>
+                      <rect x="54" y="4" width="22" height="22" fill="none" stroke="#5f259f" stroke-width="4"/>
+                      <rect x="60" y="10" width="10" height="10" fill="#5f259f"/>
+                      <rect x="4" y="54" width="22" height="22" fill="none" stroke="#5f259f" stroke-width="4"/>
+                      <rect x="10" y="60" width="10" height="10" fill="#5f259f"/>
+                      <rect x="33" y="8" width="6" height="6" fill="#5f259f"/>
+                      <rect x="42" y="14" width="6" height="6" fill="#5f259f"/>
+                      <rect x="32" y="28" width="16" height="16" rx="3" fill="#5f259f"/>
+                      <text x="40" y="39" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">Pe</text>
+                      <rect x="10" y="34" width="6" height="12" fill="#5f259f"/>
+                      <rect x="20" y="38" width="6" height="6" fill="#5f259f"/>
+                      <rect x="56" y="34" width="8" height="6" fill="#5f259f"/>
+                      <rect x="66" y="44" width="8" height="8" fill="#5f259f"/>
+                      <rect x="34" y="54" width="8" height="8" fill="#5f259f"/>
+                      <rect x="48" y="58" width="10" height="6" fill="#5f259f"/>
+                      <rect x="62" y="64" width="12" height="10" fill="#5f259f"/>
+                      <rect x="34" y="68" width="12" height="6" fill="#5f259f"/>
+                    </svg>
+                  </div>
+                  <div class="phonepe-upi-input">
+                    <label for="upiIdInput">Enter PhonePe / UPI ID (optional if scanning QR)</label>
+                    <input type="text" id="upiIdInput" placeholder="yourname@ybl or 9876543210@ybl" />
+                    <small>Verified Merchant: <strong>littlebloom@ybl</strong> · Amount: <strong id="phonePeAmountText">₹0</strong></small>
+                    <div class="upi-apps-row">
+                      <span class="upi-chip">PhonePe</span>
+                      <span class="upi-chip">GPay</span>
+                      <span class="upi-chip">Paytm</span>
+                      <span class="upi-chip">BHIM</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <label class="payment-card" id="payCodCard">
+                <input type="radio" name="paymentMethod" value="Cash on Delivery" />
+                <div class="pay-badge cod-badge">₹</div>
+                <div class="pay-info">
+                  <strong>Cash on Delivery (COD)</strong>
+                  <small>Pay cash or UPI at your doorstep after OTP verification</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="checkout-right">
+            <div class="order-summary-box">
+              <h3>Order Summary</h3>
+              <div id="checkoutItemsList" class="checkout-items-list"></div>
+              <div class="price-summary">
+                <div class="price-row"><span>Items Total</span><span id="coItemsTotal">₹0</span></div>
+                <div class="price-row"><span>Delivery</span><span class="free-tag">FREE</span></div>
+                <div class="price-row total"><span>Payable Amount</span><span id="coPayable">₹0</span></div>
+              </div>
+              <div class="checkout-otp-note">
+                🔐 A <strong>4-digit Delivery OTP</strong> will be generated for secure handover at your doorstep.
+              </div>
+              <button type="submit" class="btn btn-primary btn-full" id="placeOrderBtn">Pay with PhonePe &amp; Place Order</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Order Confirmation View -->
+      <div id="orderSuccessView" class="order-success hidden">
+        <div class="success-check">✓</div>
+        <h2>Order Confirmed!</h2>
+        <p id="orderSuccessMsg"></p>
+        <div class="order-receipt" id="orderReceipt"></div>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="viewOrdersAfterSuccessBtn">📦 View My Orders</button>
+          <button class="btn btn-primary" id="continueShoppingBtn">Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders & Wishlist Modal -->
+  <div class="modal-overlay hidden" id="listModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="listModal">✕</button>
+      <h2 id="listModalTitle">My Orders</h2>
+      <div id="listModalBody" class="list-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div class="modal-overlay hidden" id="adminModal">
+    <div class="modal modal-xl">
+      <button class="modal-close" data-close="adminModal">✕</button>
+      <div class="admin-head">
+        <div>
+          <span class="role-badge admin-badge">🛡️ Admin Control Center</span>
+          <h2 style="margin-top:0.25rem;">LittleBloom Store Management</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="adminQuickUploadBtn">＋ Upload New Dress</button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="admin-kpis" id="adminKpis"></div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-admin-tab="orders">📦 Orders &amp; Delivery OTPs</button>
+        <button type="button" class="admin-tab" data-admin-tab="products">👗 Products &amp; Upload</button>
+        <button type="button" class="admin-tab" data-admin-tab="users">👥 Users &amp; Info</button>
+      </div>
+
+      <!-- Admin Orders Panel -->
+      <div class="admin-panel" id="adminOrdersPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminOrderSearch" placeholder="Search by Order ID, Customer Name, or Phone..." />
+          <select id="adminOrderStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Placed">Placed</option>
+            <option value="Packed">Packed</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div id="adminOrdersList" class="admin-list"></div>
+      </div>
+
+      <!-- Admin Products Panel -->
+      <div class="admin-panel hidden" id="adminProductsPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminProductSearch" placeholder="Search catalog dresses by title, category, or age..." />
+          <button type="button" class="btn btn-outline btn-sm" id="adminAddProductBtn">＋ Add Dress</button>
+        </div>
+        <div id="adminProductsList" class="admin-products-grid"></div>
+      </div>
+
+      <!-- Admin Users Panel -->
+      <div class="admin-panel hidden" id="adminUsersPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminUserSearch" placeholder="Search users by name, email, or phone..." />
+        </div>
+        <div id="adminUsersList" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login, Sign Up, Forgot Password & OTP Verification) -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal auth-modal">
+      <button class="modal-close" data-close="authModal">✕</button>
+
+      <!-- Simulated SMS/Email OTP Banner (for instant testing) -->
+      <div class="otp-sim-banner hidden" id="otpSimBanner">
+        <div class="otp-sim-title">📩 Verification OTP Sent</div>
+        <div class="otp-sim-body" id="otpSimText"></div>
+      </div>
+
+      <!-- Logged-in Account Profile View -->
+      <div id="authProfileView" class="hidden">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">U</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <h2 id="profileName" style="font-size:1.2rem;">User</h2>
+              <span class="role-badge" id="profileRoleBadge">Customer</span>
+            </div>
+            <p class="modal-sub" id="profileContact" style="margin:0.15rem 0 0;"></p>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <strong id="profileOrdersCount">0</strong>
+            <span>Orders</span>
+          </div>
+          <div class="profile-stat">
+            <strong id="profileWishCount">0</strong>
+            <span>Wishlist</span>
+          </div>
+          <div class="profile-stat">
+            <strong id="profileCartCount">0</strong>
+            <span>In Cart</span>
+          </div>
+        </div>
+        <div class="profile-saved-addr hidden" id="profileSavedAddressBox"></div>
+        <div class="form-stack" style="margin-top:1rem;">
+          <button type="button" class="btn btn-primary btn-full hidden" id="profileOpenAdminBtn">🛡️ Open Admin Dashboard</button>
+          <button type="button" class="btn btn-outline btn-full" id="profileViewOrdersBtn">📦 View My Orders &amp; Delivery OTPs</button>
+          <button type="button" class="btn btn-danger-outline btn-full" id="logoutBtn">Log Out</button>
+        </div>
+      </div>
+
+      <!-- Auth Tabs (Login / Sign Up) -->
+      <div id="authTabsWrap">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-auth-tab="signup">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="form-stack">
+          <p class="modal-sub" style="margin-bottom:0.25rem;">Sign in with your Email or Mobile Number and Password.</p>
+          <div class="form-field">
+            <label for="loginIdentifier">Email or 10-Digit Mobile Number *</label>
+            <input type="text" id="loginIdentifier" required placeholder="priya@example.com or 9876543210" />
+          </div>
+          <div class="form-field">
+            <label for="loginPassword">Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" required placeholder="Enter your password" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="loginPassword">Show</button>
+            </div>
+          </div>
+          <div class="auth-links-row">
+            <button type="button" class="link-btn" id="loginWithOtpSwitchBtn">Login with OTP instead</button>
+            <button type="button" class="link-btn" id="openForgotPwdBtn">Forgot Password?</button>
+          </div>
+          <div class="auth-error hidden" id="loginError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+
+          <!-- Quick Demo Credentials Box -->
+          <div class="demo-creds-box">
+            <div class="demo-creds-title">Quick Test Accounts</div>
+            <div class="demo-creds-btns">
+              <button type="button" class="btn btn-sm btn-outline" id="fillAdminDemoBtn">🛡️ Fill Admin Login</button>
+              <button type="button" class="btn btn-sm btn-outline" id="fillCustomerDemoBtn">👤 Fill Customer</button>
+            </div>
+            <small>Admin: <code>admin@littlebloom.com</code> / <code>Admin@123</code></small>
+          </div>
+        </form>
+
+        <!-- Login via OTP Form -->
+        <form id="loginOtpForm" class="form-stack hidden">
+          <p class="modal-sub" style="margin-bottom:0.25rem;">Enter your registered Email or Mobile Number to receive a 6-digit login OTP.</p>
+          <div class="form-field">
+            <label for="loginOtpIdentifier">Email or 10-Digit Mobile Number *</label>
+            <input type="text" id="loginOtpIdentifier" required placeholder="priya@example.com or 9876543210" />
+          </div>
+          <div class="auth-error hidden" id="loginOtpError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Send Login OTP</button>
+          <button type="button" class="link-btn" id="backToPwdLoginBtn" style="text-align:center;">← Back to Password Login</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" class="form-stack hidden">
+          <p class="modal-sub" style="margin-bottom:0.25rem;">Create your LittleBloom account with Email or Phone &amp; Password.</p>
+          <div class="form-field">
+            <label for="suName">Full Name *</label>
+            <input type="text" id="suName" required placeholder="Priya Sharma" />
+          </div>
+          <div class="form-field">
+            <label for="suIdentifier">Email or 10-Digit Mobile Number *</label>
+            <input type="text" id="suIdentifier" required placeholder="priya@example.com or 9876543210" />
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="suPassword">Create Password *</label>
+              <div class="password-wrap">
+                <input type="password" id="suPassword" required minlength="6" placeholder="Min 6 characters" />
+                <button type="button" class="toggle-pwd-btn" data-toggle-pwd="suPassword">Show</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="suConfirmPassword">Confirm Password *</label>
+              <div class="password-wrap">
+                <input type="password" id="suConfirmPassword" required minlength="6" placeholder="Re-enter password" />
+                <button type="button" class="toggle-pwd-btn" data-toggle-pwd="suConfirmPassword">Show</button>
+              </div>
+            </div>
+          </div>
+          <div class="auth-error hidden" id="signupError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Send OTP &amp; Verify Account</button>
+        </form>
+      </div>
+
+      <!-- Forgot Password View -->
+      <div id="forgotPwdView" class="hidden">
+        <h2>Reset Password</h2>
+        <p class="modal-sub">Enter your registered Email or Mobile Number. We'll send a 6-digit OTP to verify your identity.</p>
+        <form id="forgotRequestForm" class="form-stack">
+          <div class="form-field">
+            <label for="fpIdentifier">Registered Email or Mobile Number *</label>
+            <input type="text" id="fpIdentifier" required placeholder="priya@example.com or 9876543210" />
+          </div>
+          <div class="auth-error hidden" id="fpError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Send Verification OTP</button>
+          <button type="button" class="link-btn" id="fpBackToLoginBtn" style="text-align:center;">← Back to Login</button>
+        </form>
+
+        <!-- Step 2: Set New Password after OTP Verified -->
+        <form id="forgotResetForm" class="form-stack hidden">
+          <div class="otp-verified-badge">✓ OTP Verified! Create your new password.</div>
+          <div class="form-field">
+            <label for="fpNewPassword">New Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="fpNewPassword" required minlength="6" placeholder="Min 6 characters" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="fpNewPassword">Show</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="fpConfirmPassword">Confirm New Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="fpConfirmPassword" required minlength="6" placeholder="Re-enter new password" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="fpConfirmPassword">Show</button>
+            </div>
+          </div>
+          <div class="auth-error hidden" id="fpResetError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Update Password &amp; Login</button>
+        </form>
+      </div>
+
+      <!-- Shared 6-Digit OTP Verification View -->
+      <div id="otpVerifyView" class="hidden">
+        <h2 id="otpVerifyTitle">Verify OTP</h2>
+        <p class="modal-sub" id="otpVerifySubtitle">Enter the 6-digit OTP sent to your email/phone.</p>
+        <form id="otpVerifyForm" class="form-stack">
+          <div class="form-field">
+            <label for="otpCodeInput">6-Digit OTP *</label>
+            <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required placeholder="• • • • • •" />
+          </div>
+          <div class="auth-links-row">
+            <span class="otp-timer" id="otpTimerText">Resend available in 30s</span>
+            <button type="button" class="link-btn hidden" id="resendOtpBtn">Resend OTP</button>
+          </div>
+          <div class="auth-error hidden" id="otpVerifyError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Verify &amp; Continue</button>
+          <button type="button" class="link-btn" id="otpCancelBtn" style="text-align:center;">← Go Back</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <div class="logo"><span class="logo-icon">✿</span><span class="logo-name">LittleBloom</span></div>
+        <p>Trusted destination for baby girl &amp; teen dresses from 0 to 15 years. Affordable fashion, Visual Image Search, Google Maps delivery, PhonePe &amp; Cash on Delivery.</p>
+      </div>
+      <div>
+        <h4>Age Groups</h4>
+        <ul>
+          <li>0–2 Years (Infants)</li>
+          <li>2–5 Years (Toddlers)</li>
+          <li>5–10 Years (Junior)</li>
+          <li>10–15 Years (Teens)</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Payments &amp; Trust</h4>
+        <ul>
+          <li>PhonePe UPI &amp; QR</li>
+          <li>Cash on Delivery (COD)</li>
+          <li>OTP-Verified Handover</li>
+          <li>Free Pan-India Delivery</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
