@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -649,8 +649,9 @@
         <div class="admin-toolbar">
           <input type="text" id="adminProductSearch" placeholder="Search catalog dresses by title, category, or age..." />
           <button type="button" class="btn btn-danger-outline btn-sm" id="adminClearSamplesBtn">🗑️ Clear Sample Dresses</button>
-          <button type="button" class="btn btn-outline btn-sm" id="adminAddProductBtn">＋ Add Dress</button>
+          <button type="button" class="btn btn-primary btn-sm" id="adminAddProductBtn">📷 Upload New Dress (Photo + Price)</button>
         </div>
+        <input type="file" id="adminCardPhotoInput" accept="image/jpeg,image/png,image/webp" hidden />
         <div id="adminProductsList" class="admin-products-grid"></div>
       </div>
 
@@ -913,7 +914,7 @@
     </div>
   </footer>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

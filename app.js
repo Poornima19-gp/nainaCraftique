@@ -2316,18 +2316,21 @@ function renderAdminProducts() {
     .map(
       (p) => `
       <div class="admin-prod-card">
-        <img src="${p.image}" alt="${escapeHtml(p.title)}" />
+        <div class="admin-prod-img-wrap">
+          <img src="${p.image}" alt="${escapeHtml(p.title)}" />
+          <button type="button" class="admin-photo-btn" data-admin-photo="${escapeHtml(p.id)}">📷 Upload Photo</button>
+        </div>
         <div class="admin-prod-info">
           <div class="admin-prod-title" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</div>
-          <div class="admin-prod-meta">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Yrs</div>
+          <div class="admin-prod-meta">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Yrs${p.isSample && !p.price ? ' · <b style="color:var(--brand);">Price pending</b>' : ''}</div>
           <div class="inline-price-row">
             <div class="inline-price-field">
               <label>Price (₹)</label>
-              <input type="number" min="99" value="${p.price}" data-inline-price="${escapeHtml(p.id)}" />
+              <input type="number" min="1" placeholder="Enter price" value="${p.price || ''}" data-inline-price="${escapeHtml(p.id)}" />
             </div>
             <div class="inline-price-field">
               <label>MRP (Opt.)</label>
-              <input type="number" min="1" placeholder="None" value="${p.mrp && p.mrp > p.price ? p.mrp : ''}" data-inline-mrp="${escapeHtml(p.id)}" />
+              <input type="number" min="1" placeholder="None" value="${p.mrp && p.price && p.mrp > p.price ? p.mrp : ''}" data-inline-mrp="${escapeHtml(p.id)}" />
             </div>
             <div class="inline-price-field">
               <label>Stock</label>
@@ -2344,6 +2347,16 @@ function renderAdminProducts() {
     `
     )
     .join('');
+
+  // Per-card "Upload Photo" buttons open the shared hidden file input
+  container.querySelectorAll('[data-admin-photo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('adminCardPhotoInput');
+      input.dataset.productId = btn.dataset.adminPhoto;
+      input.value = '';
+      input.click();
+    });
+  });
 
   container.querySelectorAll('[data-admin-save-price]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2475,6 +2488,39 @@ document.getElementById('adminProductSearch').addEventListener('input', renderAd
 document.getElementById('adminUserSearch').addEventListener('input', renderAdminUsers);
 document.getElementById('adminQuickUploadBtn').addEventListener('click', () => openUploadDressModal());
 document.getElementById('adminAddProductBtn').addEventListener('click', () => openUploadDressModal());
+
+// Shared hidden input used by the per-card "📷 Upload Photo" buttons
+document.getElementById('adminCardPhotoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  const id = e.target.dataset.productId;
+  if (!file || !id) return;
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    showToast('Only JPG, PNG, or WEBP images are allowed.');
+    return;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    showToast('Image is too large (max 2 MB).');
+    return;
+  }
+  const prod = state.products.find((x) => x.id === id);
+  if (!prod) return;
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    compressImageDataUrl(ev.target.result, 800, (optimized) => {
+      extractDominantRgbFromDataUrl(optimized, (rgb) => {
+        prod.image = optimized;
+        prod.dominantRgb = rgb;
+        saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+        renderProducts();
+        renderAdminProducts();
+        showToast(`Photo updated for "${prod.title}". Now set the price and click Save Price.`);
+      });
+    });
+  };
+  reader.readAsDataURL(file);
+});
+
 document.getElementById('adminClearSamplesBtn').addEventListener('click', () => {
   if (!isAdminUser()) return;
   const sampleCount = state.products.filter((p) => p.isSample || String(p.id).startsWith('lb-1')).length;

@@ -2190,14 +2190,41 @@ body {
   gap: 0.85rem;
 }
 
+.admin-prod-img-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.admin-prod-img-wrap img {
+  width: 84px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.admin-photo-btn {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: none;
+  background: rgba(91, 33, 182, 0.92);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.3rem 0.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-photo-btn:hover {
+  background: #5b21b6;
+}
+
 .admin-prod-card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.75rem;
-  display: flex;
-  gap: 0.75rem;
-  background: #fff;
-  align-items: center;
+  align-items: flex-start !important;
 }
 
 .admin-prod-card img {
