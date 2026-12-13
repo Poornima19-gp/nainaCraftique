@@ -319,16 +319,16 @@ const INITIAL_PRODUCTS = [
 const DEFAULT_USERS = [
   {
     id: 'usr-admin-1',
-    name: 'LittleBloom Admin',
-    identifier: 'admin@littlebloom.com',
-    email: 'admin@littlebloom.com',
+    name: 'naina14_craftique Admin',
+    identifier: 'admin@naina14craftique.com',
+    email: 'admin@naina14craftique.com',
     phone: '9999999999',
     passwordHash: 'Admin@123',
     role: 'admin',
     verified: true,
     createdAt: '01 Dec 2026',
     savedAddress: {
-      name: 'LittleBloom HQ',
+      name: 'naina14_craftique HQ',
       phone: '9999999999',
       address: 'Indiranagar 100 Feet Road',
       landmark: 'Near Metro Station',

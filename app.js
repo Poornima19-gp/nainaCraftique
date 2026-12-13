@@ -1,14 +1,14 @@
 // ============================================================
-// LittleBloom — Baby & Girls Dresses (0–15 Years) Storefront
+// naina14_craftique — Baby & Girls Dresses (0–15 Years) Storefront
 // ============================================================
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'littlebloom_products_v2',
-  CART: 'littlebloom_cart_v1',
-  WISHLIST: 'littlebloom_wishlist_v1',
-  ORDERS: 'littlebloom_orders_v2',
-  USERS: 'littlebloom_users_v2',
-  SESSION: 'littlebloom_session_v2'
+  PRODUCTS: 'naina14_products_v3',
+  CART: 'naina14_cart_v3',
+  WISHLIST: 'naina14_wishlist_v3',
+  ORDERS: 'naina14_orders_v3',
+  USERS: 'naina14_users_v3',
+  SESSION: 'naina14_session_v3'
 };
 
 function loadFromStorage(key, fallback) {
@@ -1037,7 +1037,7 @@ document.getElementById('uploadForm').addEventListener('submit', (e) => {
   const mrp = Math.max(price, parseInt(document.getElementById('upMrp').value, 10));
   const fabric = document.getElementById('upFabric').value.trim() || 'Soft Kids-Friendly Cotton Blend';
   const stock = Math.max(1, parseInt(document.getElementById('upStock').value, 10) || 20);
-  const description = document.getElementById('upDesc').value.trim() || 'Newly uploaded dress from LittleBloom Admin Studio.';
+  const description = document.getElementById('upDesc').value.trim() || 'Newly uploaded dress from naina14_craftique Admin Studio.';
 
   const image =
     state.uploadedImageDataUrl ||
@@ -1544,7 +1544,7 @@ document.querySelectorAll('.toggle-pwd-btn').forEach((btn) => {
 
 // Quick Demo Login Fill Buttons
 document.getElementById('fillAdminDemoBtn').addEventListener('click', () => {
-  document.getElementById('loginIdentifier').value = 'admin@littlebloom.com';
+  document.getElementById('loginIdentifier').value = 'admin@naina14craftique.com';
   document.getElementById('loginPassword').value = 'Admin@123';
   showToast('Admin credentials filled — click Login!');
 });
@@ -1805,7 +1805,7 @@ function openAdminDashboard() {
   if (!isAdminUser()) {
     showToast('Please sign in with Admin credentials to open Admin Dashboard.');
     openAuthModal('login');
-    document.getElementById('loginIdentifier').value = 'admin@littlebloom.com';
+    document.getElementById('loginIdentifier').value = 'admin@naina14craftique.com';
     return;
   }
   renderAdminDashboard();
@@ -2054,14 +2054,33 @@ function renderAdminUsers() {
             </div>
             ${addrHtml}
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem;">
             <div style="font-weight:800; font-size:0.95rem;">₹${totalSpend.toLocaleString('en-IN')}</div>
             <div style="font-size:0.76rem; color:var(--muted);">${userOrders.length} Order${userOrders.length === 1 ? '' : 's'}</div>
+            ${
+              state.currentUser && u.id !== state.currentUser.id
+                ? `<button type="button" class="btn btn-sm ${u.role === 'admin' ? 'btn-danger-outline' : 'btn-outline'}" data-toggle-admin-role="${escapeHtml(u.id)}">
+                     ${u.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
+                   </button>`
+                : ''
+            }
           </div>
         </div>
       `;
     })
     .join('');
+
+  container.querySelectorAll('[data-toggle-admin-role]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const userId = btn.dataset.toggleAdminRole;
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      u.role = u.role === 'admin' ? 'customer' : 'admin';
+      saveToStorage(STORAGE_KEYS.USERS, state.users);
+      renderAdminDashboard();
+      showToast(`${u.name} is now ${u.role === 'admin' ? 'an Admin' : 'a Customer'}.`);
+    });
+  });
 }
 
 // Admin Tab Switching & Filters
