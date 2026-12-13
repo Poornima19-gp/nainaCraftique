@@ -3,7 +3,7 @@
 // ============================================================
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'naina14_products_v3',
+  PRODUCTS: 'naina14_products_v4',
   CART: 'naina14_cart_v3',
   WISHLIST: 'naina14_wishlist_v3',
   ORDERS: 'naina14_orders_v3',
@@ -345,6 +345,11 @@ function getVisualMatchScore(product, targetRgb) {
   return Math.max(42, Math.min(99, Math.round((1 - dist / maxDist) * 100)));
 }
 
+function getDiscountPercent(p) {
+  if (!p.mrp || p.mrp <= p.price) return 0;
+  return Math.round(((p.mrp - p.price) / p.mrp) * 100);
+}
+
 // ============================================================
 // Product Catalog Filtering & Rendering
 // ============================================================
@@ -377,7 +382,7 @@ function getFilteredProducts() {
     else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
     else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
     else if (sort === 'discount') {
-      list.sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp);
+      list.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
     }
   }
 
@@ -386,6 +391,7 @@ function getFilteredProducts() {
 
 function renderProducts() {
   const list = getFilteredProducts();
+  const isAdmin = isAdminUser();
   resultCount.textContent = `Showing ${list.length} dress${list.length === 1 ? '' : 'es'}`;
 
   if (list.length === 0) {
@@ -397,13 +403,20 @@ function renderProducts() {
   emptyState.classList.add('hidden');
   productGrid.innerHTML = list
     .map((p) => {
-      const off = Math.max(0, Math.round(((p.mrp - p.price) / p.mrp) * 100));
+      const off = getDiscountPercent(p);
+      const hasMrp = Boolean(p.mrp && p.mrp > p.price);
       const isWished = state.wishlist.includes(p.id);
       return `
         <article class="product-card" data-id="${escapeHtml(p.id)}">
           <div class="card-img-wrap">
             <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy" />
-            ${p._matchScore ? `<span class="card-match-tag">${p._matchScore}% Visual Match</span>` : ''}
+            ${
+              p._matchScore
+                ? `<span class="card-match-tag">${p._matchScore}% Visual Match</span>`
+                : p.badge
+                ? `<span class="card-custom-badge">${escapeHtml(p.badge)}</span>`
+                : ''
+            }
             <span class="card-age-tag">${escapeHtml(p.ageGroup)} Yrs</span>
             <button class="wish-btn ${isWished ? 'active' : ''}" data-wish="${escapeHtml(p.id)}" title="Wishlist">
               ${isWished ? '♥' : '♡'}
@@ -413,13 +426,17 @@ function renderProducts() {
             <h3 class="card-title">${escapeHtml(p.title)}</h3>
             <div class="price-line">
               <span class="price-now">₹${p.price}</span>
-              <span class="price-mrp">₹${p.mrp}</span>
-              <span class="price-off">${off}% off</span>
+              ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
             </div>
             <div class="card-meta">
               <span class="rating-pill">${p.rating} ★</span>
               <span class="free-delivery-pill">Free Delivery</span>
             </div>
+            ${
+              isAdmin
+                ? `<button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">✏️ Edit Photo, Price &amp; Tags</button>`
+                : ''
+            }
           </div>
         </article>
       `;
@@ -465,7 +482,8 @@ function openProductDetail(productId) {
   const p = state.products.find((x) => x.id === productId);
   if (!p) return;
 
-  const off = Math.max(0, Math.round(((p.mrp - p.price) / p.mrp) * 100));
+  const off = getDiscountPercent(p);
+  const hasMrp = Boolean(p.mrp && p.mrp > p.price);
   const sizes = p.sizes && p.sizes.length ? p.sizes : AGE_SIZES_MAP[p.ageGroup] || [`${p.ageGroup} Yrs`];
   let selectedSize = sizes[0];
 
@@ -476,11 +494,11 @@ function openProductDetail(productId) {
     </div>
     <div>
       <span class="free-delivery-pill">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Years</span>
+      ${p.badge ? `<span class="role-badge admin-badge" style="margin-left:0.35rem;">${escapeHtml(p.badge)}</span>` : ''}
       <h2 style="margin:0.5rem 0 0.4rem;">${escapeHtml(p.title)}</h2>
       <div class="price-line" style="margin-bottom:0.75rem;">
         <span class="price-now" style="font-size:1.5rem;">₹${p.price}</span>
-        <span class="price-mrp">₹${p.mrp}</span>
-        <span class="price-off">${off}% off</span>
+        ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
       </div>
       <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
         <span class="rating-pill">${p.rating} ★</span>
@@ -568,7 +586,8 @@ function getCartTotals() {
   state.cart.forEach((item) => {
     const p = state.products.find((x) => x.id === item.productId);
     if (p) {
-      mrp += p.mrp * item.qty;
+      const effectiveMrp = p.mrp && p.mrp > p.price ? p.mrp : p.price;
+      mrp += effectiveMrp * item.qty;
       total += p.price * item.qty;
     }
   });
@@ -1123,10 +1142,13 @@ function openUploadDressModal(editProductId = null) {
     document.getElementById('upAge').value = prod.ageGroup;
     document.getElementById('upColor').value = prod.color;
     document.getElementById('upPrice').value = prod.price;
-    document.getElementById('upMrp').value = prod.mrp;
+    document.getElementById('upMrp').value = prod.mrp && prod.mrp > prod.price ? prod.mrp : '';
+    document.getElementById('upBadge').value = prod.badge || '';
+    document.getElementById('upTags').value = (prod.tags || []).join(', ');
     document.getElementById('upFabric').value = prod.fabric || '';
-    document.getElementById('upStock').value = prod.stock || 20;
+    document.getElementById('upStock').value = prod.stock ?? 20;
     document.getElementById('upDesc').value = prod.description || '';
+    updateUploadDiscountPreview();
 
     state.uploadedImageDataUrl = prod.image;
     state.uploadedDominantRgb = prod.dominantRgb || null;
@@ -1158,10 +1180,17 @@ document.getElementById('uploadForm').addEventListener('submit', (e) => {
   const ageGroup = document.getElementById('upAge').value;
   const color = document.getElementById('upColor').value;
   const price = parseInt(document.getElementById('upPrice').value, 10);
-  const mrp = Math.max(price, parseInt(document.getElementById('upMrp').value, 10));
+  const rawMrp = document.getElementById('upMrp').value.trim();
+  const parsedMrp = rawMrp ? parseInt(rawMrp, 10) : null;
+  const mrp = parsedMrp && parsedMrp > price ? parsedMrp : null;
+  const badge = document.getElementById('upBadge').value.trim();
+  const rawTags = document.getElementById('upTags').value.trim();
+  const customTags = rawTags
+    ? rawTags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+    : [];
   const fabric = document.getElementById('upFabric').value.trim() || 'Soft Kids-Friendly Cotton Blend';
-  const stock = Math.max(1, parseInt(document.getElementById('upStock').value, 10) || 20);
-  const description = document.getElementById('upDesc').value.trim() || 'Newly uploaded dress from naina14_craftique Admin Studio.';
+  const stock = Math.max(0, parseInt(document.getElementById('upStock').value, 10) || 20);
+  const description = document.getElementById('upDesc').value.trim() || 'Original dress uploaded by naina14_craftique Admin.';
 
   const image =
     state.uploadedImageDataUrl ||
@@ -1173,6 +1202,10 @@ document.getElementById('uploadForm').addEventListener('submit', (e) => {
       pattern: 'dots',
       label: `${ageGroup} Years · New Arrival`
     });
+
+  const mergedTags = Array.from(
+    new Set([color, category.toLowerCase(), ageGroup, ...customTags, ...title.toLowerCase().split(/\s+/)])
+  );
 
   if (editId) {
     const idx = state.products.findIndex((p) => p.id === editId);
@@ -1186,10 +1219,13 @@ document.getElementById('uploadForm').addEventListener('submit', (e) => {
         color,
         price,
         mrp,
+        badge,
+        tags: mergedTags,
         fabric,
         stock,
         description,
         image,
+        isSample: false,
         dominantRgb: state.uploadedDominantRgb || state.products[idx].dominantRgb || COLOR_RGB_MAP[color]
       };
     }
@@ -1204,13 +1240,15 @@ document.getElementById('uploadForm').addEventListener('submit', (e) => {
       color,
       price,
       mrp,
+      badge,
       rating: 4.8,
       reviews: 1,
       stock,
       fabric,
       description,
-      tags: [color, category.toLowerCase(), ageGroup, 'new', 'uploaded', ...title.toLowerCase().split(/\s+/)],
+      tags: mergedTags,
       image,
+      isSample: false,
       dominantRgb: state.uploadedDominantRgb || COLOR_RGB_MAP[color]
     };
     state.products.unshift(newProduct);
@@ -1449,8 +1487,15 @@ document.getElementById('logoReset').addEventListener('click', (e) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-// Product Grid Click (Detail or Wishlist)
+// Product Grid Click (Detail, Wishlist, or Admin Quick Edit)
 productGrid.addEventListener('click', (e) => {
+  const adminEditBtn = e.target.closest('[data-card-admin-edit]');
+  if (adminEditBtn) {
+    e.stopPropagation();
+    openUploadDressModal(adminEditBtn.dataset.cardAdminEdit);
+    return;
+  }
+
   const wishBtn = e.target.closest('.wish-btn');
   if (wishBtn) {
     e.stopPropagation();
@@ -1673,6 +1718,7 @@ function completeLogin(user, message) {
   state.currentUser = user;
   saveToStorage(STORAGE_KEYS.SESSION, user);
   updateHeaderAuthUI();
+  renderProducts();
   hideOtpSimBanner();
   clearInterval(state.otpTimerInterval);
   closeModal('authModal');
@@ -2025,6 +2071,7 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   state.currentUser = null;
   saveToStorage(STORAGE_KEYS.SESSION, null);
   updateHeaderAuthUI();
+  renderProducts();
   closeModal('authModal');
   showToast('Logged out successfully.');
 });
@@ -2225,8 +2272,8 @@ function renderAdminProducts() {
               <input type="number" min="99" value="${p.price}" data-inline-price="${escapeHtml(p.id)}" />
             </div>
             <div class="inline-price-field">
-              <label>MRP (₹)</label>
-              <input type="number" min="99" value="${p.mrp}" data-inline-mrp="${escapeHtml(p.id)}" />
+              <label>MRP (Opt.)</label>
+              <input type="number" min="1" placeholder="None" value="${p.mrp && p.mrp > p.price ? p.mrp : ''}" data-inline-mrp="${escapeHtml(p.id)}" />
             </div>
             <div class="inline-price-field">
               <label>Stock</label>
@@ -2250,19 +2297,20 @@ function renderAdminProducts() {
       const prod = state.products.find((x) => x.id === id);
       if (!prod) return;
       const newPrice = parseInt(container.querySelector(`[data-inline-price="${id}"]`).value, 10);
-      const newMrp = parseInt(container.querySelector(`[data-inline-mrp="${id}"]`).value, 10);
+      const rawMrpVal = container.querySelector(`[data-inline-mrp="${id}"]`).value.trim();
+      const parsedMrp = rawMrpVal ? parseInt(rawMrpVal, 10) : null;
       const newStock = parseInt(container.querySelector(`[data-inline-stock="${id}"]`).value, 10);
-      if (!newPrice || newPrice < 99) {
-        showToast('Selling price must be at least ₹99.');
+      if (!newPrice || newPrice < 1) {
+        showToast('Please enter a valid selling price.');
         return;
       }
       prod.price = newPrice;
-      prod.mrp = Math.max(newPrice, newMrp || newPrice);
+      prod.mrp = parsedMrp && parsedMrp > newPrice ? parsedMrp : null;
       prod.stock = Math.max(0, isNaN(newStock) ? 20 : newStock);
       saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
       renderProducts();
       renderAdminProducts();
-      showToast(`Updated "${prod.title}" → ₹${prod.price} (Stock: ${prod.stock})`);
+      showToast(`Updated "${prod.title}" → ₹${prod.price}${prod.mrp ? ` (MRP ₹${prod.mrp})` : ''}`);
     });
   });
 
@@ -2373,6 +2421,20 @@ document.getElementById('adminProductSearch').addEventListener('input', renderAd
 document.getElementById('adminUserSearch').addEventListener('input', renderAdminUsers);
 document.getElementById('adminQuickUploadBtn').addEventListener('click', () => openUploadDressModal());
 document.getElementById('adminAddProductBtn').addEventListener('click', () => openUploadDressModal());
+document.getElementById('adminClearSamplesBtn').addEventListener('click', () => {
+  if (!isAdminUser()) return;
+  const sampleCount = state.products.filter((p) => p.isSample || String(p.id).startsWith('lb-1')).length;
+  if (sampleCount === 0) {
+    showToast('No sample dresses left to clear.');
+    return;
+  }
+  if (!confirm(`Remove all ${sampleCount} sample placeholder dresses and keep only your uploaded dresses?`)) return;
+  state.products = state.products.filter((p) => !(p.isSample || String(p.id).startsWith('lb-1')));
+  saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+  renderProducts();
+  renderAdminDashboard();
+  showToast('Cleared sample dresses — upload your original dress photos now!');
+});
 
 // Admin Export & Import Store Backup (JSON)
 document.getElementById('adminExportBtn').addEventListener('click', () => {

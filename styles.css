@@ -670,6 +670,36 @@ body {
   border-radius: 6px;
 }
 
+.card-custom-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #111827;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}
+
+.admin-card-edit-btn {
+  margin-top: 0.55rem;
+  width: 100%;
+  border: 1.5px dashed var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.36rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-card-edit-btn:hover {
+  background: #fce7f3;
+}
+
 .wish-btn {
   position: absolute;
   top: 8px;

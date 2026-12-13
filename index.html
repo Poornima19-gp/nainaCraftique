@@ -306,14 +306,25 @@
         <div class="form-row">
           <div class="form-field">
             <label for="upPrice">Selling Price (₹) *</label>
-            <input type="number" id="upPrice" required min="99" placeholder="549" />
+            <input type="number" id="upPrice" required min="1" placeholder="549" />
           </div>
           <div class="form-field">
-            <label for="upMrp">MRP (₹) *</label>
-            <input type="number" id="upMrp" required min="99" placeholder="999" />
+            <label for="upMrp">Original MRP (₹) <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input type="number" id="upMrp" min="1" placeholder="Leave blank for no strikethrough MRP" />
           </div>
         </div>
         <div class="discount-live-bar hidden" id="upDiscountPreview"></div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upBadge">Highlight Tag / Badge <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input type="text" id="upBadge" placeholder="e.g. Handcrafted, New Arrival, Best Seller" />
+          </div>
+          <div class="form-field">
+            <label for="upTags">Search Tags (comma separated)</label>
+            <input type="text" id="upTags" placeholder="e.g. cotton, birthday, pink, summer" />
+          </div>
+        </div>
 
         <div class="form-row">
           <div class="form-field">
@@ -624,6 +635,7 @@
       <div class="admin-panel hidden" id="adminProductsPanel">
         <div class="admin-toolbar">
           <input type="text" id="adminProductSearch" placeholder="Search catalog dresses by title, category, or age..." />
+          <button type="button" class="btn btn-danger-outline btn-sm" id="adminClearSamplesBtn">🗑️ Clear Sample Dresses</button>
           <button type="button" class="btn btn-outline btn-sm" id="adminAddProductBtn">＋ Add Dress</button>
         </div>
         <div id="adminProductsList" class="admin-products-grid"></div>
