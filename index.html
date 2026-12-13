@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -52,13 +52,13 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
-        <button class="action-btn admin-btn hidden" id="openAdminBtn" title="Admin Dashboard">
+        <button class="action-btn admin-btn" id="openAdminBtn" title="Admin Login &amp; Dashboard">
           <span class="action-icon">🛡️</span>
           <span class="action-label">Admin</span>
         </button>
         <button class="action-btn seller-btn hidden" id="openUploadBtn" title="Upload New Dress">
           <span>＋</span>
-          <span class="action-label">Upload</span>
+          <span class="action-label">Upload Dress</span>
         </button>
         <button class="action-btn account-btn" id="openAuthBtn" title="Login or Account">
           <span class="action-icon">👤</span>
@@ -214,6 +214,19 @@
             <option value="rating">Top Rated</option>
             <option value="discount">Biggest Discount</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Admin Quick Control Bar (shown when logged in as Admin) -->
+      <div class="admin-quick-bar hidden" id="adminQuickBar">
+        <div class="admin-quick-bar-info">
+          <strong>🛡️ Admin Mode Active</strong>
+          <span>Click any dress card to add your original photo, price &amp; tags — or upload new dresses here.</span>
+        </div>
+        <div class="admin-quick-bar-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="barUploadBtn">＋ Upload New Dress</button>
+          <button type="button" class="btn btn-sm btn-outline" id="barAdminDashBtn">🛡️ Admin Dashboard</button>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="barClearSamplesBtn">🗑️ Remove Samples</button>
         </div>
       </div>
 
@@ -900,7 +913,7 @@
     </div>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

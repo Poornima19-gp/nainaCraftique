@@ -3,7 +3,7 @@
 // ============================================================
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'naina14_products_v4',
+  PRODUCTS: 'naina14_products_v5',
   CART: 'naina14_cart_v3',
   WISHLIST: 'naina14_wishlist_v3',
   ORDERS: 'naina14_orders_v3',
@@ -153,6 +153,7 @@ const state = {
   pendingOtp: null, // { purpose: 'signup'|'login'|'forgot', code, identifier, payload, userId }
   otpTimerInterval: null,
   forgotVerifiedUserId: null,
+  pendingEditProductId: null,
   activeAdminTab: 'orders'
 };
 
@@ -346,7 +347,7 @@ function getVisualMatchScore(product, targetRgb) {
 }
 
 function getDiscountPercent(p) {
-  if (!p.mrp || p.mrp <= p.price) return 0;
+  if (!p.price || !p.mrp || p.mrp <= p.price) return 0;
   return Math.round(((p.mrp - p.price) / p.mrp) * 100);
 }
 
@@ -364,6 +365,7 @@ function getFilteredProducts() {
     if (p.rating < rating) return false;
 
     if (price !== 'all') {
+      if (!p.price) return false;
       const [min, max] = price.split('-').map(Number);
       if (p.price < min || p.price > max) return false;
     }
@@ -378,8 +380,8 @@ function getFilteredProducts() {
       }))
       .sort((a, b) => b._matchScore - a._matchScore);
   } else {
-    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-    else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    if (sort === 'price-asc') list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+    else if (sort === 'price-desc') list.sort((a, b) => (b.price || 0) - (a.price || 0));
     else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
     else if (sort === 'discount') {
       list.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
@@ -403,8 +405,9 @@ function renderProducts() {
   emptyState.classList.add('hidden');
   productGrid.innerHTML = list
     .map((p) => {
+      const isPending = Boolean(p.isSample || !p.price);
       const off = getDiscountPercent(p);
-      const hasMrp = Boolean(p.mrp && p.mrp > p.price);
+      const hasMrp = Boolean(!isPending && p.mrp && p.mrp > p.price);
       const isWished = state.wishlist.includes(p.id);
       return `
         <article class="product-card" data-id="${escapeHtml(p.id)}">
@@ -415,6 +418,8 @@ function renderProducts() {
                 ? `<span class="card-match-tag">${p._matchScore}% Visual Match</span>`
                 : p.badge
                 ? `<span class="card-custom-badge">${escapeHtml(p.badge)}</span>`
+                : isPending
+                ? `<span class="card-custom-badge">Sample Preview</span>`
                 : ''
             }
             <span class="card-age-tag">${escapeHtml(p.ageGroup)} Yrs</span>
@@ -424,18 +429,29 @@ function renderProducts() {
           </div>
           <div class="card-body">
             <h3 class="card-title">${escapeHtml(p.title)}</h3>
-            <div class="price-line">
-              <span class="price-now">₹${p.price}</span>
-              ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
-            </div>
-            <div class="card-meta">
-              <span class="rating-pill">${p.rating} ★</span>
-              <span class="free-delivery-pill">Free Delivery</span>
-            </div>
             ${
-              isAdmin
-                ? `<button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">✏️ Edit Photo, Price &amp; Tags</button>`
-                : ''
+              isPending
+                ? `<div class="price-pending-tag">✨ Photo &amp; Price Pending</div>
+                   <div class="admin-card-actions">
+                     <button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">＋ Add Details (Admin)</button>
+                     ${isAdmin ? `<button type="button" class="admin-card-remove-btn" data-card-admin-remove="${escapeHtml(p.id)}" title="Remove dress">🗑️</button>` : ''}
+                   </div>`
+                : `<div class="price-line">
+                     <span class="price-now">₹${p.price}</span>
+                     ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
+                   </div>
+                   <div class="card-meta">
+                     <span class="rating-pill">${p.rating} ★</span>
+                     <span class="free-delivery-pill">Free Delivery</span>
+                   </div>
+                   ${
+                     isAdmin
+                       ? `<div class="admin-card-actions">
+                            <button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">✏️ Edit Photo &amp; Price</button>
+                            <button type="button" class="admin-card-remove-btn" data-card-admin-remove="${escapeHtml(p.id)}" title="Remove dress">🗑️</button>
+                          </div>`
+                       : ''
+                   }`
             }
           </div>
         </article>
@@ -449,6 +465,7 @@ function updateHeaderAuthUI() {
   const authLabel = document.getElementById('authBtnLabel');
   const adminBtn = document.getElementById('openAdminBtn');
   const uploadBtn = document.getElementById('openUploadBtn');
+  const adminBar = document.getElementById('adminQuickBar');
   const isAdmin = isAdminUser();
 
   if (state.currentUser) {
@@ -460,10 +477,10 @@ function updateHeaderAuthUI() {
     authBtn.classList.remove('logged-in');
   }
 
-  // Only show Admin & Upload buttons to authenticated Admins
-  adminBtn.classList.toggle('hidden', !isAdmin);
+  // Keep Admin button easy to find; show Upload & Admin Quick Bar only to authenticated Admins
   adminBtn.classList.toggle('active-admin', isAdmin);
   uploadBtn.classList.toggle('hidden', !isAdmin);
+  adminBar.classList.toggle('hidden', !isAdmin);
 }
 
 function updateBadges() {
@@ -482,8 +499,9 @@ function openProductDetail(productId) {
   const p = state.products.find((x) => x.id === productId);
   if (!p) return;
 
+  const isPending = Boolean(p.isSample || !p.price);
   const off = getDiscountPercent(p);
-  const hasMrp = Boolean(p.mrp && p.mrp > p.price);
+  const hasMrp = Boolean(!isPending && p.mrp && p.mrp > p.price);
   const sizes = p.sizes && p.sizes.length ? p.sizes : AGE_SIZES_MAP[p.ageGroup] || [`${p.ageGroup} Yrs`];
   let selectedSize = sizes[0];
 
@@ -496,14 +514,18 @@ function openProductDetail(productId) {
       <span class="free-delivery-pill">${escapeHtml(p.category)} · ${escapeHtml(p.ageGroup)} Years</span>
       ${p.badge ? `<span class="role-badge admin-badge" style="margin-left:0.35rem;">${escapeHtml(p.badge)}</span>` : ''}
       <h2 style="margin:0.5rem 0 0.4rem;">${escapeHtml(p.title)}</h2>
-      <div class="price-line" style="margin-bottom:0.75rem;">
-        <span class="price-now" style="font-size:1.5rem;">₹${p.price}</span>
-        ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
-      </div>
-      <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
-        <span class="rating-pill">${p.rating} ★</span>
-        <span style="font-size:0.84rem; color:var(--muted);">${p.reviews} Ratings · ${p.stock || 15} in stock · Free Delivery</span>
-      </div>
+      ${
+        isPending
+          ? `<div class="price-pending-tag" style="margin:0.5rem 0 0.85rem;">✨ Original Photo &amp; Price Coming Soon (Admin Upload Pending)</div>`
+          : `<div class="price-line" style="margin-bottom:0.75rem;">
+               <span class="price-now" style="font-size:1.5rem;">₹${p.price}</span>
+               ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
+             </div>
+             <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+               <span class="rating-pill">${p.rating} ★</span>
+               <span style="font-size:0.84rem; color:var(--muted);">${p.reviews} Ratings · ${p.stock || 15} in stock · Free Delivery</span>
+             </div>`
+      }
       <p style="font-size:0.9rem; color:#374151; margin-bottom:0.75rem;">${escapeHtml(p.description)}</p>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:1rem;"><strong>Fabric:</strong> ${escapeHtml(p.fabric || 'Soft Kids-Friendly Cotton Blend')}</p>
 
@@ -519,8 +541,12 @@ function openProductDetail(productId) {
       </div>
 
       <div class="detail-actions">
-        <button class="btn btn-outline" id="detailAddCartBtn" style="flex:1;">🛒 Add to Cart</button>
-        <button class="btn btn-primary" id="detailBuyNowBtn" style="flex:1;">⚡ Buy Now</button>
+        ${
+          isPending
+            ? `<button class="btn btn-primary" id="detailAdminFillBtn" style="flex:1;">🛡️ Admin: Add Original Photo &amp; Price</button>`
+            : `<button class="btn btn-outline" id="detailAddCartBtn" style="flex:1;">🛒 Add to Cart</button>
+               <button class="btn btn-primary" id="detailBuyNowBtn" style="flex:1;">⚡ Buy Now</button>`
+        }
       </div>
     </div>
   `;
@@ -533,16 +559,23 @@ function openProductDetail(productId) {
     });
   });
 
-  document.getElementById('detailAddCartBtn').addEventListener('click', () => {
-    addToCart(p.id, selectedSize);
-    closeModal('productModal');
-  });
+  if (isPending) {
+    document.getElementById('detailAdminFillBtn').addEventListener('click', () => {
+      closeModal('productModal');
+      openUploadDressModal(p.id);
+    });
+  } else {
+    document.getElementById('detailAddCartBtn').addEventListener('click', () => {
+      addToCart(p.id, selectedSize);
+      closeModal('productModal');
+    });
 
-  document.getElementById('detailBuyNowBtn').addEventListener('click', () => {
-    addToCart(p.id, selectedSize, false);
-    closeModal('productModal');
-    openCheckoutModal();
-  });
+    document.getElementById('detailBuyNowBtn').addEventListener('click', () => {
+      addToCart(p.id, selectedSize, false);
+      closeModal('productModal');
+      openCheckoutModal();
+    });
+  }
 
   openModal('productModal');
 }
@@ -1118,7 +1151,13 @@ uploadDropzone.addEventListener('drop', (e) => {
 
 function openUploadDressModal(editProductId = null) {
   if (!isAdminUser()) {
-    showToast('Admin access required to upload or edit dresses. Login as Admin!');
+    if (!hasAnyAdmin()) {
+      openModal('authModal');
+      openAdminSetupView();
+      showToast('Create your Store Owner Admin account first to upload photos & prices.');
+      return;
+    }
+    showToast('Sign in as Admin to add or edit dress photos & prices.');
     openAuthModal('login');
     return;
   }
@@ -1141,8 +1180,8 @@ function openUploadDressModal(editProductId = null) {
     document.getElementById('upCategory').value = prod.category;
     document.getElementById('upAge').value = prod.ageGroup;
     document.getElementById('upColor').value = prod.color;
-    document.getElementById('upPrice').value = prod.price;
-    document.getElementById('upMrp').value = prod.mrp && prod.mrp > prod.price ? prod.mrp : '';
+    document.getElementById('upPrice').value = prod.price || '';
+    document.getElementById('upMrp').value = prod.mrp && prod.price && prod.mrp > prod.price ? prod.mrp : '';
     document.getElementById('upBadge').value = prod.badge || '';
     document.getElementById('upTags').value = (prod.tags || []).join(', ');
     document.getElementById('upFabric').value = prod.fabric || '';
@@ -1487,12 +1526,27 @@ document.getElementById('logoReset').addEventListener('click', (e) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-// Product Grid Click (Detail, Wishlist, or Admin Quick Edit)
+// Product Grid Click (Detail, Wishlist, or Admin Quick Edit / Remove)
 productGrid.addEventListener('click', (e) => {
   const adminEditBtn = e.target.closest('[data-card-admin-edit]');
   if (adminEditBtn) {
     e.stopPropagation();
     openUploadDressModal(adminEditBtn.dataset.cardAdminEdit);
+    return;
+  }
+
+  const adminRemoveBtn = e.target.closest('[data-card-admin-remove]');
+  if (adminRemoveBtn) {
+    e.stopPropagation();
+    if (!isAdminUser()) return;
+    const id = adminRemoveBtn.dataset.cardAdminRemove;
+    const prod = state.products.find((x) => x.id === id);
+    if (!prod) return;
+    if (!confirm(`Remove "${prod.title}" from the store?`)) return;
+    state.products = state.products.filter((x) => x.id !== id);
+    saveToStorage(STORAGE_KEYS.PRODUCTS, state.products);
+    renderProducts();
+    showToast(`Removed "${prod.title}"`);
     return;
   }
 
@@ -2595,6 +2649,11 @@ document.querySelectorAll('.modal-overlay, .drawer-overlay').forEach((overlay) =
 
 document.getElementById('openAdminBtn').addEventListener('click', openAdminDashboard);
 document.getElementById('footerAdminLink').addEventListener('click', openAdminDashboard);
+document.getElementById('barUploadBtn').addEventListener('click', () => openUploadDressModal());
+document.getElementById('barAdminDashBtn').addEventListener('click', openAdminDashboard);
+document.getElementById('barClearSamplesBtn').addEventListener('click', () => {
+  document.getElementById('adminClearSamplesBtn').click();
+});
 document.getElementById('openUploadBtn').addEventListener('click', () => openUploadDressModal());
 document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
 document.getElementById('openOrdersBtn').addEventListener('click', renderOrdersModal);
