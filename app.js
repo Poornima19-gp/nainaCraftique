@@ -431,11 +431,7 @@ function renderProducts() {
             <h3 class="card-title">${escapeHtml(p.title)}</h3>
             ${
               isPending
-                ? `<div class="price-pending-tag">✨ Photo &amp; Price Pending</div>
-                   <div class="admin-card-actions">
-                     <button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">＋ Add Details (Admin)</button>
-                     ${isAdmin ? `<button type="button" class="admin-card-remove-btn" data-card-admin-remove="${escapeHtml(p.id)}" title="Remove dress">🗑️</button>` : ''}
-                   </div>`
+                ? `<div class="price-pending-tag">✨ Coming Soon</div>`
                 : `<div class="price-line">
                      <span class="price-now">₹${p.price}</span>
                      ${hasMrp ? `<span class="price-mrp">₹${p.mrp}</span><span class="price-off">${off}% off</span>` : ''}
@@ -443,15 +439,7 @@ function renderProducts() {
                    <div class="card-meta">
                      <span class="rating-pill">${p.rating} ★</span>
                      <span class="free-delivery-pill">Free Delivery</span>
-                   </div>
-                   ${
-                     isAdmin
-                       ? `<div class="admin-card-actions">
-                            <button type="button" class="admin-card-edit-btn" data-card-admin-edit="${escapeHtml(p.id)}">✏️ Edit Photo &amp; Price</button>
-                            <button type="button" class="admin-card-remove-btn" data-card-admin-remove="${escapeHtml(p.id)}" title="Remove dress">🗑️</button>
-                          </div>`
-                       : ''
-                   }`
+                   </div>`
             }
           </div>
         </article>
@@ -463,9 +451,6 @@ function renderProducts() {
 function updateHeaderAuthUI() {
   const authBtn = document.getElementById('openAuthBtn');
   const authLabel = document.getElementById('authBtnLabel');
-  const adminBtn = document.getElementById('openAdminBtn');
-  const uploadBtn = document.getElementById('openUploadBtn');
-  const adminBar = document.getElementById('adminQuickBar');
   const isAdmin = isAdminUser();
 
   if (state.currentUser) {
@@ -476,11 +461,6 @@ function updateHeaderAuthUI() {
     authLabel.textContent = 'Login';
     authBtn.classList.remove('logged-in');
   }
-
-  // Keep Admin button easy to find; show Upload & Admin Quick Bar only to authenticated Admins
-  adminBtn.classList.toggle('active-admin', isAdmin);
-  uploadBtn.classList.toggle('hidden', !isAdmin);
-  adminBar.classList.toggle('hidden', !isAdmin);
 }
 
 function updateBadges() {
@@ -543,7 +523,7 @@ function openProductDetail(productId) {
       <div class="detail-actions">
         ${
           isPending
-            ? `<button class="btn btn-primary" id="detailAdminFillBtn" style="flex:1;">🛡️ Admin: Add Original Photo &amp; Price</button>`
+            ? `<button class="btn btn-outline" disabled style="flex:1; opacity:0.7; cursor:not-allowed;">✨ Coming Soon — Available Shortly</button>`
             : `<button class="btn btn-outline" id="detailAddCartBtn" style="flex:1;">🛒 Add to Cart</button>
                <button class="btn btn-primary" id="detailBuyNowBtn" style="flex:1;">⚡ Buy Now</button>`
         }
@@ -559,12 +539,7 @@ function openProductDetail(productId) {
     });
   });
 
-  if (isPending) {
-    document.getElementById('detailAdminFillBtn').addEventListener('click', () => {
-      closeModal('productModal');
-      openUploadDressModal(p.id);
-    });
-  } else {
+  if (!isPending) {
     document.getElementById('detailAddCartBtn').addEventListener('click', () => {
       addToCart(p.id, selectedSize);
       closeModal('productModal');
@@ -1700,8 +1675,8 @@ function switchAuthTab(tabName) {
   document.getElementById('loginOtpForm').classList.add('hidden');
   document.getElementById('signupForm').classList.toggle('hidden', tabName !== 'signup');
 
-  // Show one-time Store Owner Admin Setup prompt ONLY if no Admin exists yet
-  document.getElementById('adminSetupPromptBox').classList.toggle('hidden', hasAnyAdmin());
+  const setupPrompt = document.getElementById('adminSetupPromptBox');
+  if (setupPrompt) setupPrompt.classList.toggle('hidden', hasAnyAdmin());
 }
 
 function openAdminSetupView() {
@@ -1795,8 +1770,8 @@ document.querySelectorAll('.toggle-pwd-btn').forEach((btn) => {
   });
 });
 
-// Owner Admin Setup View Buttons & Submit
-document.getElementById('openAdminSetupBtn').addEventListener('click', openAdminSetupView);
+const openAdminSetupBtnEl = document.getElementById('openAdminSetupBtn');
+if (openAdminSetupBtnEl) openAdminSetupBtnEl.addEventListener('click', openAdminSetupView);
 document.getElementById('adminSetupBackBtn').addEventListener('click', () => switchAuthTab('login'));
 
 document.getElementById('adminSetupForm').addEventListener('submit', async (e) => {
@@ -2693,14 +2668,10 @@ document.querySelectorAll('.modal-overlay, .drawer-overlay').forEach((overlay) =
   });
 });
 
-document.getElementById('openAdminBtn').addEventListener('click', openAdminDashboard);
-document.getElementById('footerAdminLink').addEventListener('click', openAdminDashboard);
-document.getElementById('barUploadBtn').addEventListener('click', () => openUploadDressModal());
-document.getElementById('barAdminDashBtn').addEventListener('click', openAdminDashboard);
-document.getElementById('barClearSamplesBtn').addEventListener('click', () => {
-  document.getElementById('adminClearSamplesBtn').click();
-});
-document.getElementById('openUploadBtn').addEventListener('click', () => openUploadDressModal());
+const openAdminBtnEl = document.getElementById('openAdminBtn');
+if (openAdminBtnEl) openAdminBtnEl.addEventListener('click', openAdminDashboard);
+const openUploadBtnEl = document.getElementById('openUploadBtn');
+if (openUploadBtnEl) openUploadBtnEl.addEventListener('click', () => openUploadDressModal());
 document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('login'));
 document.getElementById('openOrdersBtn').addEventListener('click', renderOrdersModal);
 document.getElementById('openVisualSearchBtn').addEventListener('click', () => openModal('visualSearchModal'));

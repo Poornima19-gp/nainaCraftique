@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -50,16 +50,8 @@
         <div class="search-suggestions hidden" id="searchSuggestions"></div>
       </div>
 
-      <!-- Header Actions -->
+      <!-- Header Actions (Customer Storefront Only — Admin is isolated on /admin.html) -->
       <div class="header-actions">
-        <button class="action-btn admin-btn" id="openAdminBtn" title="Admin Login &amp; Dashboard">
-          <span class="action-icon">🛡️</span>
-          <span class="action-label">Admin</span>
-        </button>
-        <button class="action-btn seller-btn hidden" id="openUploadBtn" title="Upload New Dress">
-          <span>＋</span>
-          <span class="action-label">Upload Dress</span>
-        </button>
         <button class="action-btn account-btn" id="openAuthBtn" title="Login or Account">
           <span class="action-icon">👤</span>
           <span class="action-label" id="authBtnLabel">Login</span>
@@ -214,19 +206,6 @@
             <option value="rating">Top Rated</option>
             <option value="discount">Biggest Discount</option>
           </select>
-        </div>
-      </div>
-
-      <!-- Admin Quick Control Bar (shown when logged in as Admin) -->
-      <div class="admin-quick-bar hidden" id="adminQuickBar">
-        <div class="admin-quick-bar-info">
-          <strong>🛡️ Admin Mode Active</strong>
-          <span>Click any dress card to add your original photo, price &amp; tags — or upload new dresses here.</span>
-        </div>
-        <div class="admin-quick-bar-actions">
-          <button type="button" class="btn btn-sm btn-primary" id="barUploadBtn">＋ Upload New Dress</button>
-          <button type="button" class="btn btn-sm btn-outline" id="barAdminDashBtn">🛡️ Admin Dashboard</button>
-          <button type="button" class="btn btn-sm btn-danger-outline" id="barClearSamplesBtn">🗑️ Remove Samples</button>
         </div>
       </div>
 
@@ -737,13 +716,6 @@
           </div>
           <div class="auth-error hidden" id="loginError"></div>
           <button type="submit" class="btn btn-primary btn-full">Login</button>
-
-          <!-- Owner Admin Setup Banner (shown only if no Admin exists yet) -->
-          <div class="admin-setup-banner hidden" id="adminSetupPromptBox">
-            <div class="demo-creds-title">🛡️ Store Owner Setup</div>
-            <p style="font-size:0.78rem; color:#475569; margin:0;">No Admin account has been configured yet. Set your own private Admin credentials (stored with salted SHA-256 hash).</p>
-            <button type="button" class="btn btn-sm btn-outline" id="openAdminSetupBtn">Create Store Owner Admin Account</button>
-          </div>
         </form>
 
         <!-- Login via OTP Form -->
@@ -906,15 +878,12 @@
           <li>Cash on Delivery (COD)</li>
           <li>OTP-Verified Handover</li>
           <li>Free Pan-India Delivery</li>
-          <li style="margin-top:0.45rem;">
-            <button type="button" class="link-btn" id="footerAdminLink" style="font-size:0.78rem; color:var(--muted);">🛡️ Store Owner / Admin Portal</button>
-          </li>
         </ul>
       </div>
     </div>
   </footer>
 
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

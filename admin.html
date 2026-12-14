@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>naina14_craftique — Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <style>
+    .admin-page-shell {
+      max-width: 1220px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+    .admin-gate-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+    }
+    .admin-gate-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.08);
+    }
+    .admin-topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .admin-topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Gate (Shown until authenticated as Admin) -->
+  <div id="adminAuthGate" class="admin-gate-wrap">
+    <div class="admin-gate-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+        <div class="logo">
+          <span class="logo-icon">✿</span>
+          <div>
+            <span class="logo-name">naina14_craftique</span>
+            <span class="logo-sub">Admin Portal Only</span>
+          </div>
+        </div>
+        <a href="index.html" class="link-btn">← Customer Store</a>
+      </div>
+
+      <!-- Admin Login Form -->
+      <div id="gateLoginView">
+        <span class="role-badge admin-badge">🛡️ Restricted Admin Access</span>
+        <h2 style="margin-top:0.35rem;">Admin Sign In</h2>
+        <p class="modal-sub">Sign in with your Store Owner / Admin credentials to manage dresses, prices, orders &amp; users.</p>
+        <form id="adminLoginForm" class="form-stack">
+          <div class="form-field">
+            <label for="alIdentifier">Admin Email or 10-Digit Mobile *</label>
+            <input type="text" id="alIdentifier" required placeholder="owner@naina14craftique.com or 9876543210" />
+          </div>
+          <div class="form-field">
+            <label for="alPassword">Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="alPassword" required placeholder="Enter admin password" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="alPassword">Show</button>
+            </div>
+          </div>
+          <div class="auth-error hidden" id="alError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Admin Portal</button>
+        </form>
+      </div>
+
+      <!-- First-Time Owner Admin Setup Form -->
+      <div id="gateSetupView" class="hidden">
+        <span class="role-badge admin-badge">🛡️ One-Time Store Owner Setup</span>
+        <h2 style="margin-top:0.35rem;">Create Admin Account</h2>
+        <p class="modal-sub">No Admin account exists yet on this device. Set your private credentials (stored with salted SHA-256 hash).</p>
+        <form id="adminSetupForm" class="form-stack">
+          <div class="form-field">
+            <label for="asName">Owner / Admin Name *</label>
+            <input type="text" id="asName" required placeholder="Poornima" />
+          </div>
+          <div class="form-field">
+            <label for="asIdentifier">Admin Email or 10-Digit Mobile *</label>
+            <input type="text" id="asIdentifier" required placeholder="owner@naina14craftique.com or 9876543210" />
+          </div>
+          <div class="form-field">
+            <label for="asPassword">Strong Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="asPassword" required minlength="8" placeholder="Min 8 chars (letter + number)" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="asPassword">Show</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="asConfirmPassword">Confirm Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="asConfirmPassword" required minlength="8" placeholder="Re-enter password" />
+              <button type="button" class="toggle-pwd-btn" data-toggle-pwd="asConfirmPassword">Show</button>
+            </div>
+          </div>
+          <div class="auth-error hidden" id="asError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Create Private Admin &amp; Enter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Portal App -->
+  <div id="adminApp" class="hidden">
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="logo">
+          <span class="logo-icon">✿</span>
+          <div>
+            <span class="logo-name">naina14_craftique</span>
+            <span class="logo-sub" id="adminWelcomeSub">Admin Portal</span>
+          </div>
+        </div>
+        <div class="admin-head-actions">
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🛍️ View Customer Store ↗</a>
+          <button type="button" class="btn btn-outline btn-sm" id="adminExportBtn">⬇ Export Backup</button>
+          <button type="button" class="btn btn-outline btn-sm" id="adminImportBtn">⬆ Import</button>
+          <input type="file" id="adminImportFile" accept="application/json" hidden />
+          <button type="button" class="btn btn-primary btn-sm" id="adminQuickUploadBtn">📷 Upload New Dress</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="adminLogoutBtn">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-page-shell">
+      <div class="admin-kpis" id="adminKpis"></div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-admin-tab="products">👗 Products &amp; Upload</button>
+        <button type="button" class="admin-tab" data-admin-tab="orders">📦 Orders &amp; Delivery OTPs</button>
+        <button type="button" class="admin-tab" data-admin-tab="users">👥 Users &amp; Info</button>
+      </div>
+
+      <!-- Products Panel -->
+      <section class="admin-panel" id="adminProductsPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminProductSearch" placeholder="Search catalog dresses by title, category, or age..." />
+          <button type="button" class="btn btn-danger-outline btn-sm" id="adminClearSamplesBtn">🗑️ Clear Sample Dresses</button>
+          <button type="button" class="btn btn-primary btn-sm" id="adminAddProductBtn">📷 Upload New Dress (Photo + Price)</button>
+        </div>
+        <input type="file" id="adminCardPhotoInput" accept="image/jpeg,image/png,image/webp" hidden />
+        <div id="adminProductsList" class="admin-products-grid"></div>
+      </section>
+
+      <!-- Orders Panel -->
+      <section class="admin-panel hidden" id="adminOrdersPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminOrderSearch" placeholder="Search by Order ID, Customer Name, or Phone..." />
+          <select id="adminOrderStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Placed">Placed</option>
+            <option value="Packed">Packed</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div id="adminOrdersList" class="admin-list"></div>
+      </section>
+
+      <!-- Users Panel -->
+      <section class="admin-panel hidden" id="adminUsersPanel">
+        <div class="admin-toolbar">
+          <input type="text" id="adminUserSearch" placeholder="Search users by name, email, or phone..." />
+        </div>
+        <div id="adminUsersList" class="admin-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Upload / Edit Dress Modal -->
+  <div class="modal-overlay hidden" id="uploadModal">
+    <div class="modal">
+      <button class="modal-close" data-close="uploadModal">✕</button>
+      <h2 id="uploadModalTitle">Upload New Dress</h2>
+      <p class="modal-sub" id="uploadModalSub">Add your original dress photo, price, tags &amp; description to the live store.</p>
+      <form id="uploadForm" class="form-stack">
+        <input type="hidden" id="editProductId" value="" />
+        <div class="upload-dropzone" id="uploadDropzone">
+          <input type="file" id="dressImageInput" accept="image/jpeg,image/png,image/webp" hidden />
+          <div id="uploadPreviewWrap" class="hidden">
+            <img id="uploadPreviewImg" src="" alt="Dress preview" />
+            <div class="upload-preview-actions">
+              <button type="button" class="btn btn-sm btn-outline" id="changePhotoBtn">Change Photo</button>
+              <span class="detected-color-hint hidden" id="uploadColorHint"></span>
+            </div>
+          </div>
+          <div id="uploadPlaceholder">
+            <span class="drop-icon">📸</span>
+            <p><strong>Click to upload original dress photo</strong> or drag &amp; drop</p>
+            <small>JPG, PNG, WEBP (Max 2 MB) · Auto-compressed &amp; color-detected</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upTitle">Dress Name *</label>
+            <input type="text" id="upTitle" required placeholder="e.g. Pink Net Princess Frock" />
+          </div>
+          <div class="form-field">
+            <label for="upCategory">Category *</label>
+            <select id="upCategory" required>
+              <option value="Party Wear">Party Wear</option>
+              <option value="Ethnic & Lehenga">Ethnic &amp; Lehenga</option>
+              <option value="Cotton Casuals">Cotton Casuals</option>
+              <option value="Princess Gowns">Princess Gowns</option>
+              <option value="Denim & Dungarees">Denim &amp; Dungarees</option>
+              <option value="Festive">Festive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upAge">Age Group *</label>
+            <select id="upAge" required>
+              <option value="0-2">0–2 Years (Baby)</option>
+              <option value="2-5">2–5 Years (Toddler)</option>
+              <option value="5-10">5–10 Years (Junior)</option>
+              <option value="10-15">10–15 Years (Teen)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="upColor">Primary Color *</label>
+            <select id="upColor" required>
+              <option value="pink">Pink</option>
+              <option value="red">Red</option>
+              <option value="blue">Blue</option>
+              <option value="yellow">Yellow</option>
+              <option value="purple">Purple</option>
+              <option value="green">Green</option>
+              <option value="peach">Peach / Orange</option>
+              <option value="white">White / Cream</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upPrice">Selling Price (₹) *</label>
+            <input type="number" id="upPrice" required min="1" placeholder="549" />
+          </div>
+          <div class="form-field">
+            <label for="upMrp">Original MRP (₹) <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input type="number" id="upMrp" min="1" placeholder="Leave blank for no strikethrough MRP" />
+          </div>
+        </div>
+        <div class="discount-live-bar hidden" id="upDiscountPreview"></div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upBadge">Highlight Tag / Badge <span style="font-weight:500; color:var(--muted);">(Optional)</span></label>
+            <input type="text" id="upBadge" placeholder="e.g. Handcrafted, New Arrival" />
+          </div>
+          <div class="form-field">
+            <label for="upTags">Search Tags (comma separated)</label>
+            <input type="text" id="upTags" placeholder="e.g. cotton, birthday, pink" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="upFabric">Fabric</label>
+            <input type="text" id="upFabric" placeholder="e.g. 100% Pure Cotton / Soft Net" />
+          </div>
+          <div class="form-field">
+            <label for="upStock">Stock Quantity</label>
+            <input type="number" id="upStock" min="0" value="20" placeholder="20" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="upDesc">Description</label>
+          <textarea id="upDesc" rows="3" placeholder="Soft cotton lining, breathable fabric, ideal for birthdays &amp; festive occasions."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="uploadSubmitBtn">Publish Dress to Store</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data.js?v=7"></script>
+  <script src="admin.js?v=7"></script>
+</body>
+</html>
