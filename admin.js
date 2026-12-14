@@ -173,20 +173,37 @@ document.getElementById('adminSetupForm').addEventListener('submit', async (e) =
 
   const salt = generateSalt();
   const passwordHash = await hashPassword(pwd, salt);
-  const adminUser = {
-    id: 'usr-admin-' + Date.now(),
-    name,
-    identifier: idInfo.value,
-    email: idInfo.type === 'email' ? idInfo.value : '',
-    phone: idInfo.type === 'phone' ? idInfo.value : '',
-    passwordSalt: salt,
-    passwordHash,
-    role: 'admin',
-    verified: true,
-    createdAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-    savedAddress: null
-  };
-  state.users.unshift(adminUser);
+  const norm = idInfo.value.toLowerCase();
+  const existing = state.users.find(
+    (u) =>
+      (u.identifier && u.identifier.toLowerCase() === norm) ||
+      (u.email && u.email.toLowerCase() === norm) ||
+      (u.phone && u.phone === idInfo.value)
+  );
+
+  let adminUser;
+  if (existing) {
+    existing.name = name;
+    existing.role = 'admin';
+    existing.passwordSalt = salt;
+    existing.passwordHash = passwordHash;
+    adminUser = existing;
+  } else {
+    adminUser = {
+      id: 'usr-admin-' + Date.now(),
+      name,
+      identifier: idInfo.value,
+      email: idInfo.type === 'email' ? idInfo.value : '',
+      phone: idInfo.type === 'phone' ? idInfo.value : '',
+      passwordSalt: salt,
+      passwordHash,
+      role: 'admin',
+      verified: true,
+      createdAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      savedAddress: null
+    };
+    state.users.unshift(adminUser);
+  }
   state.currentUser = adminUser;
   saveStore(STORAGE_KEYS.USERS, state.users);
   saveStore(STORAGE_KEYS.SESSION, adminUser);
